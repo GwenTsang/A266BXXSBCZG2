@@ -37,3 +37,14 @@ Exemple:
 3. **Fragilités `analyze.py` + `.gitignore` silencieux.** `try_pe` mappe `Machine 0x14c (i386) → Cs(X86,64)` (devrait `CS_MODE_32`, `mode` inutilisé) + garde dupliquée `if addr-off>0x80` tronque; `data[built_off+len+1:...]` / `blob[data[off:off+0x8000]]` fragile pour `ldfw/tzsw` futurs. `.gitignore` `*.bin/*.img/*.lz4` ⇒ `analysis/L001_header_entry_stub/` non versionné (`git log -- analysis/` = `eea7464 init` seulement) – risque working-dir-only.
 
 **Next-step concret (~1h) — Keep corpus, update docs + patch :** Insérer `REPORT.md §2.5 AVB & cross-ref L002` (30 lignes : `avbtool info_image --image corpus/L001_header_entry_stub/sboot.bin` + `hashlib` `e98409...`, phrase `L001 sboot et L002 fld partagent RSA4096 e559… ; L001 reste autorité sboot 8M EL3 + ELF side-cars, L002 pour fld/dtp/up_param`), corriger `SCTLR→0x30C50830` et `analyze.py:168 ('head' if LE==0x68656164)` + `analyze.py:126-130 i386→CS_MODE_32`, puis cross-links bidirectionnels : `L001 REPORT §1 footnote → L002 .../output/region_map_report.md §11.2` et `L002 §11.2 footnote → corpus/L001_header_entry_stub/sboot.bin (seule source sboot)`; option `corpus/shared/sboot.bin` symlink plus tard. Voir artifacts L002 `fld_pubkey_converted.pem` réutilisé.
+
+---
+
+## Cross-dependency L001 ↔ L002 (source sboot unique)
+
+**L001 ↔ L002 — dépendance explicite :** `L001 sboot.bin` (8M, `cef4c0d065d4911385127f6b530619c62106ce2e2a1d82beb5c9574ad7cbed6c`) ↔ `L002 fld.bin` (4M, AVB `e559e2a59748626c5f90e5ced65b6628c6a92d99` RSA4096 partagée) — `corpus/L001_header_entry_stub/sboot.bin` est la **seule source sboot** (corpus/L002_region_map n'en contient pas).
+
+- **Lien corpus/shared :** `corpus/shared/sboot.bin → ../L001_header_entry_stub/sboot.bin` (symlink) ou, si `.gitignore` `*.bin` bloque, voir `corpus/shared/README.md` — rend le cross-dependency explicite.
+- **L002 §11.2 dépend de L001 :** AVB cross-check `sboot`/`fld` même clé `e559…` vérifié `avbtool info_image` + `sha256(salt||sboot[0:6099760])=e984098b…` (voir `analysis/L002_region_map/REPORT.md §11.2` ou `corpus/L002_region_map/output/region_map_report.md §11.2`).
+- **Accès relatif depuis L002 :** `../../L001_header_entry_stub/sboot.bin` (depuis `corpus/L002_region_map/output/`) / `../../corpus/L001_header_entry_stub/sboot.bin` (depuis `analysis/L002_region_map/`).
+- **Vérif :** `grep -R "L001.*sboot\|L002.*fld\|corpus/shared" analysis/README.md` et `grep -n "seule source sboot\|shared/sboot" analysis/L002_region_map/REPORT.md`.

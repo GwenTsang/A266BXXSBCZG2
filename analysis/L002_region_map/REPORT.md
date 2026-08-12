@@ -465,7 +465,7 @@ Descriptor: partition bootloader, salt a78b862a762741bffff828fbcf13bba43bfd1171f
 Verify: footer+vbmeta verified; manual sha256(salt||sboot[0:6099760]) matches digest
 ```
 
-- **Implication:** `sboot` and `fld` share same RSA4096 signing key (pubkey sha1 identical), indicating unified Samsung bootloader chain (sboot → fld → ldfw …). Supports region loading order `BL2 -> LDFW -> TZSW -> TZAR -> Keystorage -> VBMeta -> UH` from `region_map_summary.txt`.
+- **Implication:** `sboot` and `fld` share same RSA4096 signing key (pubkey sha1 identical), indicating unified Samsung bootloader chain (sboot → fld → ldfw …). Supports region loading order `BL2 -> LDFW -> TZSW -> TZAR -> Keystorage -> VBMeta -> UH` from `region_map_summary.txt`. — **Source sboot unique:** `corpus/L001_header_entry_stub/sboot.bin` (8M, `cef4c0d065d4911385127f6b530619c62106ce2e2a1d82beb5c9574ad7cbed6c`) — **seule source sboot** (corpus/L002_region_map n'en contient pas) — lien relatif `../../L001_header_entry_stub/sboot.bin` depuis `corpus/L002_region_map/output/` / `../../corpus/L001_header_entry_stub/sboot.bin` depuis `analysis/L002_region_map/` — alias `corpus/shared/sboot.bin → ../L001_header_entry_stub/sboot.bin` (voir `corpus/shared/README.md`).
 
 ### 11.3 `dtp.bin` & `up_param.bin` – NO AVB
 

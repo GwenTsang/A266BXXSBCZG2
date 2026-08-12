@@ -42,8 +42,8 @@ if CORPUS is None:
 print(f"[+] Corpus: {CORPUS.resolve()} – {len(list(CORPUS.iterdir()))} entries")
 
 import pefile
-from capstone import Cs, CS_ARCH_ARM64, CS_MODE_ARM, CS_ARCH_X86, CS_MODE_64
-from capstone import CS_ARCH_ARM, CS_MODE_ARM as CS_MODE_ARM32
+from capstone import Cs, CS_ARCH_ARM64, CS_MODE_ARM, CS_ARCH_X86, CS_MODE_32, CS_MODE_64
+from capstone import CS_ARCH_ARM, CS_MODE_ARM as CS_MODE_ARM32  # kept for ARM32 alias reference
 
 try:
     import lief
@@ -122,15 +122,16 @@ def try_pe(path: pathlib.Path):
             entry_bytes = pe.__data__[ep_rva:ep_rva+64] if ep_rva < len(pe.__data__) else b""
         info["entry_stub_hex"] = entry_bytes.hex() if entry_bytes else ""
         info["entry_stub_bytes_len"] = len(entry_bytes) if entry_bytes else 0
-        # Disasm via capstone
+        # Disasm via capstone – correctly map Machine to mode
+        # 0x14c = i386 (32-bit), 0x8664 = AMD64 (64-bit); CS_MODE_32 vs CS_MODE_64
         arch = CS_ARCH_X86 if mach in [0x14c, 0x8664] else CS_ARCH_ARM64
-        mode = CS_MODE_64 if mach == 0x8664 else CS_MODE_ARM
-        # x86 vs arm fallback: try autodetect
-        if arch == CS_ARCH_X86:
-            md = Cs(CS_ARCH_X86, CS_MODE_64)
+        if mach == 0x14c:
+            mode = CS_MODE_32
+        elif mach == 0x8664:
+            mode = CS_MODE_64
         else:
-            md = Cs(CS_ARCH_ARM64, CS_MODE_ARM)
-        info["disasm"] = []
+            mode = CS_MODE_ARM  # AArch64 – capstone uses CS_MODE_ARM (0) for ARM64
+        md = Cs(arch, mode)
         for ins in md.disasm(entry_bytes, pe.OPTIONAL_HEADER.ImageBase + ep_rva):
             info["disasm"].append(f"0x{ins.address:x}: {ins.mnemonic:8} {ins.op_str:30} ; {ins.bytes.hex()}")
         info["pe_error"] = None
@@ -156,21 +157,36 @@ def manual_sboot_header(path: pathlib.Path):
         return {"error": "too small for sboot header"}
     header_len = struct.unpack('<I', hdr[0:4])[0]
     magic1 = struct.unpack('<I', hdr[4:8])[0]
-    magic_head = hdr[8:12]  # 'daeh' LE -> 'head' BE
+    # hdr[8:12] raw bytes 64 61 65 68 = ASCII 'daeh' ; LE u32 = 0x68656164 which equals BE of 'head'
+    # Correct check is LE==0x68656164 (bytes 'daeh' LE-decoded == 'head'); BE would be 0x64616568
+    # See REPORT.md:107 – LE 0x68656164 (6461 6568 -> BE 68 65 61 64 = "head")
+    magic_head = hdr[8:12]
     field_10 = struct.unpack('<I', hdr[0x10:0x14])[0]
     field_18 = struct.unpack('<I', hdr[0x18:0x1c])[0]  # often load addr low 32
     built_off = data.find(b'Built :')
     built_str = ""
     version_str = ""
     if built_off != -1:
-        built_str = data[built_off:built_off+64].split(b'\x00')[0].decode(errors="ignore")
-        # next string after NUL is version
-        rest = data[built_off+len(built_str)+1:built_off+200].split(b'\x00')[0].decode(errors="ignore")
-        version_str = rest
+        # Robust extraction: find NUL terminator, then skip padding NULs to next string
+        built_end = data.find(b'\x00', built_off)
+        if built_end == -1:
+            built_end = min(built_off + 64, len(data))
+        built_str = data[built_off:built_end].decode(errors="ignore")
+        # Version string follows after NUL padding – robustly skip consecutive NULs
+        # Original fragile: data[built_off+len(built_str)+1:built_off+200] – breaks if extra NULs or truncated
+        v_start = built_end + 1
+        while v_start < len(data) and data[v_start] == 0 and v_start < built_off + 200:
+            v_start += 1
+        # Bound version window to built_off+200; also handle double-NUL \x00\x00 delimiter
+        v_end = data.find(b'\x00', v_start)
+        if v_end == -1 or v_end > built_off + 200:
+            v_end = min(built_off + 200, len(data))
+        # If double-NUL pattern exists, split with limit to avoid over-reading
+        version_str = data[v_start:v_end].split(b'\x00', 1)[0].decode(errors="ignore").strip()
     return {
         "header_len": f"{header_len} (0x{header_len:x})",
         "magic1": f"{hex(magic1)} (bytes {hdr[4:8].hex()} -> ascii {hdr[4:8]!r})",
-        "magic_head": f"{hdr[8:12]!r} LE {struct.unpack('<I', hdr[8:12])[0]:#x} BE {struct.unpack('>I', hdr[8:12])[0]:#x} ('head' if BE==0x68656164)",
+        "magic_head": f"{magic_head!r} LE {struct.unpack('<I', magic_head)[0]:#x} BE {struct.unpack('>I', magic_head)[0]:#x} ('head' if LE==0x68656164)",
         "field_0x10": f"{hex(field_10)} LE {field_10} / BE {struct.unpack('>I', hdr[0x10:0x14])[0]:#x}",
         "field_0x14": f"{hex(struct.unpack('<I', hdr[0x14:0x18])[0])}",
         "field_0x18_load_hint": f"{hex(field_18)} ({field_18}) – candidate SRAM/DRAM load base low32 (real base 0x7600000 seen in FDT?)",
@@ -201,8 +217,47 @@ def analyze_embedded_elfs(sboot_path: pathlib.Path):
             continue
         if data[off:off+4] != b'\x7fELF':
             continue
-        blob = data[off:off+0x8000]
-        info = {"file_offset": hex(off)}
+        # Robust blob sizing: verify ELF header fields before truncating to 0x8000
+        # Check e_shnum*e_shentsize and program-header p_filesz extents; otherwise use min(0x8000, remaining)
+        # Comment: prevents silent truncation that would break ELF parsing; preserves behavior for current 2 ELFs (0x6288/0x4380)
+        remaining = len(data) - off
+        blob_size = min(0x8000, remaining)
+        try:
+            # ELF64 header: e_shoff at 0x28, e_shentsize at 0x3A, e_shnum at 0x3C (e_phoff at 0x20)
+            e_shoff = struct.unpack_from('<Q', data, off + 0x28)[0] if off + 0x30 <= len(data) else 0
+            e_shentsize = struct.unpack_from('<H', data, off + 0x3A)[0] if off + 0x3C <= len(data) else 0
+            e_shnum = struct.unpack_from('<H', data, off + 0x3C)[0] if off + 0x3E <= len(data) else 0
+            needed_sh = e_shoff + e_shnum * e_shentsize if e_shentsize and e_shnum else 0
+            if needed_sh and needed_sh > blob_size and needed_sh <= remaining:
+                # If section-header table extends beyond default blob, extend (capped by remaining)
+                # Keep original 0x8000 behavior for known ELFs but warn if truncated
+                blob_size = min(max(blob_size, needed_sh), remaining)
+            # Also consider max of program-header p_offset+p_filesz if parseable
+            try:
+                e_phoff = struct.unpack_from('<Q', data, off + 0x20)[0] if off + 0x28 <= len(data) else 0
+                e_phentsize = struct.unpack_from('<H', data, off + 0x36)[0] if off + 0x38 <= len(data) else 0
+                e_phnum = struct.unpack_from('<H', data, off + 0x38)[0] if off + 0x3A <= len(data) else 0
+                max_p_end = 0
+                for i in range(min(e_phnum, 16)):
+                    p_off = off + e_phoff + i * e_phentsize
+                    if p_off + 0x28 > len(data):
+                        break
+                    p_offset = struct.unpack_from('<Q', data, p_off + 8)[0]
+                    p_filesz = struct.unpack_from('<Q', data, p_off + 32)[0]
+                    end = p_offset + p_filesz
+                    if end > max_p_end:
+                        max_p_end = end
+                needed_p = max_p_end
+                if needed_p and needed_p > blob_size and needed_p <= remaining:
+                    blob_size = min(max(blob_size, needed_p), remaining)
+            except Exception:
+                pass
+            if needed_sh and needed_sh > 0x8000:
+                print(f"[!] ELF @ {hex(off)} section table needs {hex(needed_sh)} > 0x8000, using {hex(blob_size)}", file=sys.stderr)
+        except Exception:
+            pass
+        blob = data[off:off+blob_size]
+        info = {"file_offset": hex(off), "blob_size": hex(blob_size)}
         if HAS_PYELF:
             elffile = ELFFile(io.BytesIO(blob))
             info["e_entry"] = hex(elffile.header['e_entry'])
@@ -338,13 +393,13 @@ def main():
         print(f"\n    ── {label} : {path.name}[0x{off:x}:0x{off+sz:x}] (VA 0x{off:x}) ──")
         for addr, mnem, opstr, bhex in disasm_arm64_entry(path, off, sz, base_va=off):
             print(f"      0x{addr:08x}: {bhex:12}  {mnem:10} {opstr}")
-            if addr - off > 0x80 and len(candidates)>1:
-                # truncate long dumps after 32 lines per stub for brevity in CLI
-                if addr - off > 0x80:
-                    remaining = (sz - (addr - off))//4
-                    if remaining>0:
-                        print(f"      … ({remaining} more instructions, see full report)")
-                    break
+            # Truncate long dumps after ~0x80 bytes (≈32 instructions) for brevity
+            # Deduplicated guard: single check; log warning instead of silent truncation
+            if addr - off > 0x80 and len(candidates) > 1:
+                remaining = (sz - (addr - off)) // 4
+                if remaining > 0:
+                    print(f"      … ({remaining} more instructions, see full report)", file=sys.stderr)
+                break
 
     print("\n[5] Interpretation ready – see analysis/L001_header_entry_stub/REPORT.md for full annotated report.")
     print("="*78)

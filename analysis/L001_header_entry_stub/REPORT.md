@@ -41,6 +41,7 @@ python analysis/L001_header_entry_stub/analyze.py
 python -c "import pefile; pe=pefile.PE('corpus/L001_header_entry_stub/sboot.bin')"
 # → pefile.PEFormatError: 'DOS Header magic not found.'
 ```
+> **Cross-ref L002** : `corpus/L002_region_map/output/region_map_report.md §11.2` – même clé RSA4096 e559e2a59748626c5f90e5ced65b6628c6a92d99 que sboot, voir §2.5[^l002].
 
 ---
 
@@ -166,6 +167,36 @@ These two objects **are** parse-able with `lief`/`pyelftools` and let us satisfy
 from elftools.elf.elffile import ELFFile
 ELFFile(open("sboot.bin","rb")).  # via slice
 ```
+### 2.5 AVB & cross-ref L002 (vérifié)
+
+SBOOT porte un footer AVB (vbmeta). `avbtool.py info_image` vérifié :
+```bash
+python3 /tmp/avbtool.py info_image --image corpus/L001_header_entry_stub/sboot.bin
+Footer version:           1.0
+Image size:               8388608 bytes
+Original image size:      6099760 bytes
+VBMeta offset:            6103040
+VBMeta size:              2112 bytes
+--
+Header Block:             256 bytes
+Authentication Block:     576 bytes
+Auxiliary Block:          1280 bytes
+Public key (sha1):        e559e2a59748626c5f90e5ced65b6628c6a92d99
+Algorithm:                SHA256_RSA4096
+Salt:                  a78b862a762741bffff828fbcf13bba43bfd1171f978ac0eb1ff97e8fc87b8d7
+Digest:                e984098b52e8068ee1bf16d9765926118dc462a5cc44a95d78192d7c180f6604
+```
+**Repro hashlib :**
+```python
+import hashlib
+salt=bytes.fromhex("a78b862a762741bffff828fbcf13bba43bfd1171f978ac0eb1ff97e8fc87b8d7")
+data=open("corpus/L001_header_entry_stub/sboot.bin","rb").read()
+assert hashlib.sha256(salt+data[0:6099760]).hexdigest()=="e984098b52e8068ee1bf16d9765926118dc462a5cc44a95d78192d7c180f6604"
+```
+**Cross-ref :** L001 sboot et L002 fld partagent RSA4096 e559e2a59748626c5f90e5ced65b6628c6a92d99 ; L001 reste autorité sboot 8M EL3 + ELF side-cars, L002 pour fld/dtp/up_param[^l002].
+Clé réutilisée : `/tmp/fld_pubkey_converted.pem` / `corpus/L002_region_map/output/fld_pubkey_converted.pem` (800 B, RSA4096)[^sboot].
+[^l002]: `corpus/L002_region_map/output/region_map_report.md §11.2`
+[^sboot]: `corpus/L001_header_entry_stub/sboot.bin` (seule source sboot)
 
 ---
 
@@ -237,7 +268,7 @@ Truncated to the first ~0x144 B through `b #0x8b74` (the tail of init). Full 512
 0x00000048:  mov        x22, x2              ; f6 03 02 aa
 0x0000004c:  mov        x23, x3              ; f7 03 03 aa  – x20-x23 = boot args (maybe x0-x3 from ROM)
 0x00000050:  mov        x0, #0x830           ; 00 06 81 d2
-0x00000054:  movk       x0, #0x30c5, lsl #16  ; a0 18 a6 f2  – x0 = 0x30c500830  (SCTLR_EL3 value: RES1 + I/SA/C/A +  …)
+0x00000054:  movk       x0, #0x30c5, lsl #16  ; a0 18 a6 f2  – x0 = 0x30C50830  (SCTLR_EL3 value: RES1 + I/SA/C/A +  …)
 0x00000058:  msr        sctlr_el3, x0        ; 00 10 1e d5
 0x0000005c:  isb                             ; df 3f 03 d5
 0x00000060:  bl         #0x1494              ; 0d 05 00 94  – call 0x14f4 (?) – e.g. enable I-cache / branch-predictor
@@ -394,7 +425,7 @@ Byte-for-byte same pattern shifted (same source compiled to two variants). Previ
 |--------------------|----------------------|-------------|
 | **CRT initializer?** (`__main`/`WinMain`/`main` prologue) | **No.** No `CRT` strings, no `kernel32.dll`/`ntdll.dll` import table, no `__security_init_cookie`, no `call WinMain`. This is bare-metal firmware; CRT would be `crt0.S` that sets `argc/argv` then `bl main`. Here we set `sctlr_el3`, `vbar_el3`, `scr_el3`, etc. – privileged system registers. | Disasm uses `msr sctlr_el3`, `mrs id_aa64dfr0_el1`, `msr sp` alias `mov sp, x17`, `hvc/smc` path later. No user-mode stack frame. |
 | **Unpacker / packer stub?** (`pushad`, `jmp oep`, `VirtualAlloc`) | **No.** No pushad/popad loops, no XOR-decode loop, no entropy or LZMA-inline decode at entry. The stub is entropy-low, has many `mrs/ubfx/cbz` feature probes, and straight-line `msr` configuration – hallmark of a hardware-init rather than a runtime decoder. A packer would unpack to a new RWX region then `br x0`; the only `br x0` here is a **recovery USB download fallback** at `0x68` gated on non-zero `bl #0x1494` return. | No repetitive XOR; LZMA appears later at `0x50B513` but is a **carved payload**, not decoded inline at entry. `binwalk` marks it as data, not code. |
-| **Shellcode** (position-independent, no header) | **Partially PIC but not shellcode.** The stub *is* largely position-independent (`adr`, `ldr literal` with PC-rel), but it reads a fixed boot-flag at `ldr literal` and programs `VBAR_EL3` to `adr #0xB800` – a fixed offset vector table baked at `0xB86C` inside the image (see `VBAR_EL3 0xB800` range). Typical shellcode resolves APIs via PEB; this one tweaks `sctlr_el3=0x30c500830`. | System-reg heavy, no `fs:[30h]`/`gs` PEB access, no `GetProcAddress`. |
+| **Shellcode** (position-independent, no header) | **Partially PIC but not shellcode.** The stub *is* largely position-independent (`adr`, `ldr literal` with PC-rel), but it reads a fixed boot-flag at `ldr literal` and programs `VBAR_EL3` to `adr #0xB800` – a fixed offset vector table baked at `0xB86C` inside the image (see `VBAR_EL3 0xB800` range). Typical shellcode resolves APIs via PEB; this one tweaks `sctlr_el3=0x30C50830`. | System-reg heavy, no `fs:[30h]`/`gs` PEB access, no `GetProcAddress`. |
 | **Direct call to `WinMain`/`main`?** | **No.** Goes through EL3 system init chain: `bl #0x158` → save `x20-x23` → `msr sctlr_el3` → … → `bl #0x8d50` → `orr sctlr_el3` → `bl #0x8bb4` → … → `bl #0x14bc` → `bl #0x8fac` → `bl #0x7ccc` (*actual* bootloader main, not a C `main`). The final `b #0x8b74` is a park-loop; Windows `WinMain` stubs end with `call ExitProcess`. | Control flow is **EL3 init sequence** documented in ARM TRM/Samsung SBOOT sources; strings `EL3 Monitor Decryption success/fail`, `SecureBoot: Check …` immediately after indicate secure-monitor semantics. |
 
 ### 5.2 Category: **Early bootloader / EL3 Monitor cold-boot path**
@@ -526,7 +557,7 @@ This appendix explicitly repeats the three required blocks for **every filesyste
 … (see §4.2 full 512 B dump)
 ```
 
-**Interpretation** – Secure-World EL3 cold-boot stub (see §5.1-5.2). Not CRT/unpacker/shellcode/WinMain. Configures `sctlr_el3=0x30c500830`, `vbar_el3=adr #0xB800`, `scr_el3=0x200238`, `mdcr_el3=0x40081008000`, conditional `cptr_el3/dit`, feature probes `id_aa64dfr0/pfr0`, then parks via `bl #0x7ccc ; b #0x8b74`.
+**Interpretation** – Secure-World EL3 cold-boot stub (see §5.1-5.2). Not CRT/unpacker/shellcode/WinMain. Configures `sctlr_el3=0x30C50830`, `vbar_el3=adr #0xB800`, `scr_el3=0x200238`, `mdcr_el3=0x40081008000`, conditional `cptr_el3/dit`, feature probes `id_aa64dfr0/pfr0`, then parks via `bl #0x7ccc ; b #0x8b74`.
 
 ### A.2 `sboot_entry_stub_0x0_64k.bin` (65 536 B, slice `[0:0x10000]`)
 

@@ -1,0 +1,12 @@
+fld.bin.lz4
+sboot.bin.lz4
+up_param.bin.lz4
+ldfw.img.lz4
+tzsw.img.lz4
+tzar.img.lz4
+harx.bin.lz4
+dtp.bin.lz4
+keystorage.bin.lz4
+vbmeta.img.lz4
+uh.bin.lz4
+ssp.img.lz4

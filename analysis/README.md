@@ -20,6 +20,8 @@ Exemple:
 
 **Next:** `ldfw.img` 8M + `tzar/tzsw` + `harx` + `keystorage` (0.5M critique) pour map complète 36.94M (8/12 manquants).
 
+**Dataset HF :** https://huggingface.co/buckets/GwendalTsang/sam-a266b-fac/tree/slices — corpus brut `slices/` re-téléchargeable, voir `corpus/BL_Tar_Region_Map/DATASET.md` + `evidence/README.md`
+
 ## L001_header_entry_stub — Revue de pertinence (double review 2026-08-12)
 
 **Verdict concordant des 2 subagents : `KEEP + UPDATE` — ne pas déprécier.** Confiance technique 0.86 / stratégique 0.88. L001 reste complémentaire à L002, pas redondant.

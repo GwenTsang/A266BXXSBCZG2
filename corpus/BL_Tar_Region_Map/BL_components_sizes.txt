@@ -1,0 +1,12 @@
+-rw-r--r-- 1 gwen gwen 2.0M Jul 10 09:02 /tmp/bl_extract/dtp.bin
+-rw-r--r-- 1 gwen gwen 4.0M Jul 10 09:05 /tmp/bl_extract/fld.bin
+-rw-r--r-- 1 gwen gwen 3.0M Jul 10 09:05 /tmp/bl_extract/harx.bin
+-rw-r--r-- 1 gwen gwen 512K Jul 10 09:05 /tmp/bl_extract/keystorage.bin
+-rw-r--r-- 1 gwen gwen 8.0M Jul 10 09:05 /tmp/bl_extract/ldfw.img
+-rw-r--r-- 1 gwen gwen 8.0M Jul 10 09:05 /tmp/bl_extract/sboot.bin
+-r--r--r-- 1 gwen gwen 752K Jul 10 09:02 /tmp/bl_extract/ssp.img
+-rw-r--r-- 1 gwen gwen 5.6M Jul 10 09:02 /tmp/bl_extract/tzar.img
+-rw-r--r-- 1 gwen gwen 2.0M Jul 10 09:05 /tmp/bl_extract/tzsw.img
+-rw-r--r-- 1 gwen gwen 288K Jul 10 09:02 /tmp/bl_extract/uh.bin
+-rw-r--r-- 1 gwen gwen 3.0M Jul 10 09:02 /tmp/bl_extract/up_param.bin
+-rw-r--r-- 1 gwen gwen 9.9K Jul 10 09:41 /tmp/bl_extract/vbmeta.img

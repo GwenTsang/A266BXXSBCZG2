@@ -1,0 +1,1305 @@
+{
+  "task": "L002 \u2013 region map",
+  "corpus_path": "/workspaces/a266b-re-lab/corpus/BL_Tar_Region_Map",
+  "generated_by": "generate_region_map.py (python entropy 1024blk, tarfile, hexdump, binwalk, strings)",
+  "method": "header magic scan + tarfile parse + AArch64 disasm heuristic + strings + sliding entropy (256/1024/4096) + 512blk non-zero segmentation + zero-run detection",
+  "block_sizes_used": [
+    256,
+    512,
+    1024,
+    4096
+  ],
+  "files": [
+    {
+      "filename": "dtp.bin",
+      "size": 2097152,
+      "sha256": "ecef4be4b60e51f6e9ab6f1ef13432a86197765e2d3d8182f8cb07717d145f94",
+      "detected_type": "PLUG-IN-SIP / DRMFW TrustZone plugin (AArch64) \u2014 sparse 2MB",
+      "regions": [
+        {
+          "start_offset": 0,
+          "end_offset": 64,
+          "size": 64,
+          "type": "header: PLUG-IN-SIP magic + vector table",
+          "signature": "PLUG-IN-SIP (0x50 4C 55 47) @0x0, NOP 1F 20 03 D5",
+          "entropy": 2.776,
+          "confidence": "high",
+          "notes": "Magic PLUG-IN-SIP + 5x AArch64 load addresses (0xC2800000, 0xC2802000, 0xC2803000, 0xC2A00000). Likely TrustZone SIP plugin header. Continues directly into A64 code."
+        },
+        {
+          "start_offset": 64,
+          "end_offset": 5632,
+          "size": 5568,
+          "type": "AArch64 executable code",
+          "signature": "AArch64 insns; entropy 5.21 avg (1024blk)",
+          "entropy": 5.191,
+          "confidence": "high",
+          "notes": "High entropy ~5.2-5.9 in 256B blocks, 5.77 whole-region. High null count ~50/block but code-like distribution. Valid A64 prologues (fd 7b be a9 etc). Build 2022.11.11 DRMFW. Ends at 0x1574 last non-zero byte before 0xA00 padding."
+        },
+        {
+          "start_offset": 5632,
+          "end_offset": 8192,
+          "size": 2560,
+          "type": "padding: null bytes (alignment gap)",
+          "signature": "00* (1024 zeros)",
+          "entropy": 0.0,
+          "confidence": "high",
+          "notes": "1024-2560 bytes of pure 0x00 between code and .rodata.strings. Typical section padding to 4K boundary (code ends ~0x1600, next section at 0x2000). 256blk entropy 0.0"
+        },
+        {
+          "start_offset": 8192,
+          "end_offset": 9728,
+          "size": 1536,
+          "type": "rodata: C strings (DRMFW diagnostics)",
+          "signature": "ASCII 'DRMFW build date', 'harx_stage1_entire_dram_map failed', etc @0x2000",
+          "entropy": 3.733,
+          "confidence": "high",
+          "notes": "Contains DRMFW strings: build date [If0d74fd] 2022.11.11, version info, mfc/dpu protection errors, BUILD_INFO line. 1024blk e 5.05 at 0x2000, 1.39 at 0x2400 (partial nulls). Refined trimmed size 0x4AB (1195 bytes) but page-padded to 0x2600; includes interleaved zeros."
+        },
+        {
+          "start_offset": 9728,
+          "end_offset": 12288,
+          "size": 2560,
+          "type": "padding: null bytes",
+          "signature": "00*",
+          "entropy": 0.0,
+          "confidence": "high",
+          "notes": "Pure zeros between string tables. 1024blk entropy 0.0 for 0x2600-0x3000"
+        },
+        {
+          "start_offset": 12288,
+          "end_offset": 13188,
+          "size": 900,
+          "type": "rodata: BUILD_INFO + address table",
+          "signature": "ASCII 'BUILD_INFO : 2022.11.11,If0d74fd' @0x3000",
+          "entropy": 2.828,
+          "confidence": "high",
+          "notes": "Second string region: BUILD_INFO with git hashes (If0d74fd,79e4443...), followed by sparse address words at 0x3200 (00 28 34 80 c2...). Entropy 2.91 at 0x3000 then 1.54-2.51 where null-padded. Trimmed end 0x3384."
+        },
+        {
+          "start_offset": 13188,
+          "end_offset": 2096624,
+          "size": 2083436,
+          "type": "empty: null padding (BSS / sparse image)",
+          "signature": "00* spanning 0x1FC9AC bytes (2,080,428 bytes)",
+          "entropy": 0.0,
+          "confidence": "high",
+          "notes": "Massive zero fill from 0x3384 (13,188 dec) to 0x1FFDF0 (2,096,624 dec). 512-block scan shows continuous zeros; 4096blk entropy 0.0. Indicates sparse TrustZone plugin image loaded at high DRAM addr; only headers/code/strings are present, rest is BSS/blank."
+        },
+        {
+          "start_offset": 2096624,
+          "end_offset": 2097152,
+          "size": 528,
+          "type": "footer: signature/cert blob (binary, high entropy)",
+          "signature": "binary blob at EOF 0x1FFDF0, preceding zeros; no magic",
+          "entropy": 6.254,
+          "confidence": "medium",
+          "notes": "528 bytes (0x210) at very end of 2MB image. First 0x14 zeros then data: 62 d7 f7 c9 ... high entropy 6.25 avg, 5.92 at 0x1FFE00. Appears appended signature/cert, possibly ECDSA/RSA 256-512b. Not AVB. Next step: carve 0x1FFDF0-0x200000 for crypto analysis. Confidence medium because no header magic."
+        }
+      ],
+      "notes": "Sparse image: only 8KB code/strings + 528B sig used, 99.6% zeros. PLUG-IN-SIP indicates Samsung TEE plugin. Highest priority for reverse after fld."
+    },
+    {
+      "filename": "fld.bin",
+      "size": 4194304,
+      "sha256": "1cbec47730a91f867a45f08ce36300cee31e9626a28abcd5a0cbff464b85e35a",
+      "detected_type": "Samsung SLSI BL1/EPBL bootloader + AVB vbmeta/footer (AArch64) \u2014 sparse 4MB",
+      "regions": [
+        {
+          "start_offset": 0,
+          "end_offset": 10752,
+          "size": 10752,
+          "type": "AArch64 boot code: BL1/EPBL + header",
+          "signature": "20 00 00 00 e2 91 0b 39 header @0x0; 06 00 00 14 branch pattern; toolchains strings at 0x278A",
+          "entropy": 5.351,
+          "confidence": "high",
+          "notes": "Bootloader proper. Header 0x0-0x100 contains length/flags (0x20), checksum e2 91 0b 39, branch table. 0x100-0x2400 A64 code entropy 5.3-6.1 (1024blk), avg 5.35. Contains ascii '0123456789ABCDEF', 'BL1:ver ', EPBL rx/header messages at 0x278A, SLSI at 0x36D4 but that's later region. Trimmed code ends at 0x282F with 'EPBL' tail. Ends with typical branch islands."
+        },
+        {
+          "start_offset": 10752,
+          "end_offset": 13824,
+          "size": 3072,
+          "type": "padding: null bytes",
+          "signature": "00* (0xC00 = 3072 bytes)",
+          "entropy": 0.0,
+          "confidence": "high",
+          "notes": "Null gap between code and cert/board-info region. 1024blk entropy 0.0 for three blocks. 256blk shows 242 nulls/block at 0x2800 then pure zeros."
+        },
+        {
+          "start_offset": 13824,
+          "end_offset": 17408,
+          "size": 3584,
+          "type": "metadata + signature blobs (sparse)",
+          "signature": "SLSI 1E 9A 50 6A @0x36D4; noisy high-entropy blobs at 0x3C00,0x3E00,0x3F00",
+          "entropy": 3.461,
+          "confidence": "medium",
+          "notes": "Mixed region: mostly zeros interspersed with high-entropy blobs. At 0x3600-0x3800 zeros, 0x3C00 blob 20 bytes entropy 1.96 (a6 d3 f3 3f...), 0x3E00 cert-like 6.24, 0x3F00 5.34, 0x4000 board strings. Could be: SLSI cert + RSA pubkey + encrypted payload. Sparse because 512blk non-zero scan merged. Next: carve 0x3C00-0x4100 for cert parsing (openssl asn1)."
+        },
+        {
+          "start_offset": 16384,
+          "end_offset": 17152,
+          "size": 768,
+          "type": "rodata: board / version strings",
+          "signature": "ASCII 'EVT00', 'SM-A266B', 'SignerVer03', 'A266BXXSBCZG2', 'SM-A266B_EUR_XX_EKEY8', 'SRPXK14A011', 'fld.bin' @0x4000",
+          "entropy": 5.657,
+          "confidence": "high",
+          "notes": "Human-readable metadata inside previous region but distinct. Trimmed 0x4000-0x4330. Includes: EVT00, SignerVer03, chip 111982417R, build A266BXXSBCZG2, date 20260710160341, key SRPXK14A011 x2. High confidence as text table."
+        },
+        {
+          "start_offset": 17408,
+          "end_offset": 20480,
+          "size": 3072,
+          "type": "padding: null bytes",
+          "signature": "00*",
+          "entropy": 0.0,
+          "confidence": "high",
+          "notes": "Null gap between board strings and AVB vbmeta. Pure zeros, 1024blk 0.0."
+        },
+        {
+          "start_offset": 20480,
+          "end_offset": 22544,
+          "size": 2064,
+          "type": "AVB vbmeta structure (authenticated boot)",
+          "signature": "AVB0 42 30 00 00 @0x5000; 'avbtool 1.2.0', 'sha256', 'fldDel1mq' @0x5300-0x5400",
+          "entropy": 5.855,
+          "confidence": "high",
+          "notes": "Standard Android Verified Boot 2.0 vbmeta at page boundary 0x5000. Header 256b entropy 1.06 then high-entropy descriptor at 0x5100 (7.11) and auth/authz at 0x5400 (7.22). Size 0x810 (2064 bytes) trimmed. Contains sha256 hashtree for fldDel1mq partition. Next: avbtool info_image --image fld.bin to verify."
+        },
+        {
+          "start_offset": 22544,
+          "end_offset": 4194240,
+          "size": 4171696,
+          "type": "empty: null padding (image sparse / load padding)",
+          "signature": "00* spanning 4,165,808 bytes",
+          "entropy": 0.0,
+          "confidence": "high",
+          "notes": "Almost entire rest of 4MB is zeros. 512blk non-zero scan shows gap from 0x5810 (22544 dec) to 0x3FFFC0. 4096blk entropy 0.0. Indicates AVB footer appended at end of partition, file is sparse."
+        },
+        {
+          "start_offset": 4194240,
+          "end_offset": 4194304,
+          "size": 64,
+          "type": "AVB footer (rollback index / magic)",
+          "signature": "AVBf 00 00 00 01 @0x3FFFC0 magic, 64 bytes",
+          "entropy": 1.144,
+          "confidence": "high",
+          "notes": "64-byte AVB footer at very end, 36 bytes meaningful then zeros. Entropy 0.37 due to nulls. Magic AVBf, version 1. Points to vbmeta at 0x5000. Verified typical for Samsung BL."
+        }
+      ],
+      "notes": "Bootloader with EPBL messages, EVT00 board. AVB chain verified. Contains board cert strings. Sparse similarly. Primary interest for boot flow."
+    },
+    {
+      "filename": "up_param.bin",
+      "size": 3062544,
+      "sha256": "acc4abc2b5cc28f84caad441a0eca7787914877700a3a44b09ce3a2cd1656864",
+      "detected_type": "POSIX tar (GNU) \u2014 27 JPEG display images \u2014 2.92 MB",
+      "regions": [
+        {
+          "start_offset": 0,
+          "end_offset": 512,
+          "size": 512,
+          "type": "tar header: SUD_2.jpg",
+          "signature": "ustar @0x0 name='SUD_2.jpg' size=8612 octal 0o20644",
+          "entropy": 1.126,
+          "confidence": "high",
+          "notes": "POSIX header; 512B; mode 0444"
+        },
+        {
+          "start_offset": 512,
+          "end_offset": 9124,
+          "size": 8612,
+          "type": "JPEG image data: SUD_2.jpg",
+          "signature": "FFD8FFE0 JFIF ... FFD9",
+          "entropy": 7.551,
+          "confidence": "high",
+          "notes": "JPEG 8612 bytes; SOI FFD8 EOI FFD9 verified; entropy 7.55; dimensions unknown without parsing SOF"
+        },
+        {
+          "start_offset": 9124,
+          "end_offset": 9216,
+          "size": 92,
+          "type": "tar data padding",
+          "signature": "00* to 512B boundary",
+          "entropy": 0.0,
+          "confidence": "high",
+          "notes": "92 zero bytes padding"
+        },
+        {
+          "start_offset": 9216,
+          "end_offset": 9728,
+          "size": 512,
+          "type": "tar header: SUD_7.jpg",
+          "signature": "ustar @0x2400 name='SUD_7.jpg' size=8348 octal 0o20234",
+          "entropy": 1.132,
+          "confidence": "high",
+          "notes": "POSIX header; 512B; mode 0444"
+        },
+        {
+          "start_offset": 9728,
+          "end_offset": 18076,
+          "size": 8348,
+          "type": "JPEG image data: SUD_7.jpg",
+          "signature": "FFD8FFE0 JFIF ... FFD9",
+          "entropy": 7.345,
+          "confidence": "high",
+          "notes": "JPEG 8348 bytes; SOI FFD8 EOI FFD9 verified; entropy 7.34; dimensions unknown without parsing SOF"
+        },
+        {
+          "start_offset": 18076,
+          "end_offset": 18432,
+          "size": 356,
+          "type": "tar data padding",
+          "signature": "00* to 512B boundary",
+          "entropy": 0.0,
+          "confidence": "high",
+          "notes": "356 zero bytes padding"
+        },
+        {
+          "start_offset": 18432,
+          "end_offset": 18944,
+          "size": 512,
+          "type": "tar header: SUD_3.jpg",
+          "signature": "ustar @0x4800 name='SUD_3.jpg' size=8713 octal 0o21011",
+          "entropy": 1.122,
+          "confidence": "high",
+          "notes": "POSIX header; 512B; mode 0444"
+        },
+        {
+          "start_offset": 18944,
+          "end_offset": 27657,
+          "size": 8713,
+          "type": "JPEG image data: SUD_3.jpg",
+          "signature": "FFD8FFE0 JFIF ... FFD9",
+          "entropy": 7.588,
+          "confidence": "high",
+          "notes": "JPEG 8713 bytes; SOI FFD8 EOI FFD9 verified; entropy 7.59; dimensions unknown without parsing SOF"
+        },
+        {
+          "start_offset": 27657,
+          "end_offset": 28160,
+          "size": 503,
+          "type": "tar data padding",
+          "signature": "00* to 512B boundary",
+          "entropy": 0.0,
+          "confidence": "high",
+          "notes": "503 zero bytes padding"
+        },
+        {
+          "start_offset": 28160,
+          "end_offset": 28672,
+          "size": 512,
+          "type": "tar header: SUD_1.jpg",
+          "signature": "ustar @0x6E00 name='SUD_1.jpg' size=8114 octal 0o17662",
+          "entropy": 1.134,
+          "confidence": "high",
+          "notes": "POSIX header; 512B; mode 0444"
+        },
+        {
+          "start_offset": 28672,
+          "end_offset": 36786,
+          "size": 8114,
+          "type": "JPEG image data: SUD_1.jpg",
+          "signature": "FFD8FFE0 JFIF ... FFD9",
+          "entropy": 7.603,
+          "confidence": "high",
+          "notes": "JPEG 8114 bytes; SOI FFD8 EOI FFD9 verified; entropy 7.60; dimensions unknown without parsing SOF"
+        },
+        {
+          "start_offset": 36786,
+          "end_offset": 36864,
+          "size": 78,
+          "type": "tar data padding",
+          "signature": "00* to 512B boundary",
+          "entropy": 0.0,
+          "confidence": "high",
+          "notes": "78 zero bytes padding"
+        },
+        {
+          "start_offset": 36864,
+          "end_offset": 37376,
+          "size": 512,
+          "type": "tar header: letter.jpg",
+          "signature": "ustar @0x9000 name='letter.jpg' size=94997 octal 0o271425",
+          "entropy": 1.141,
+          "confidence": "high",
+          "notes": "POSIX header; 512B; mode 0444"
+        },
+        {
+          "start_offset": 37376,
+          "end_offset": 132373,
+          "size": 94997,
+          "type": "JPEG image data: letter.jpg",
+          "signature": "FFD8FFE0 JFIF ... FFD9",
+          "entropy": 4.018,
+          "confidence": "high",
+          "notes": "JPEG 94997 bytes; SOI FFD8 EOI FFD9 verified; entropy 4.02; dimensions unknown without parsing SOF"
+        },
+        {
+          "start_offset": 132373,
+          "end_offset": 132608,
+          "size": 235,
+          "type": "tar data padding",
+          "signature": "00* to 512B boundary",
+          "entropy": 0.0,
+          "confidence": "high",
+          "notes": "235 zero bytes padding"
+        },
+        {
+          "start_offset": 132608,
+          "end_offset": 133120,
+          "size": 512,
+          "type": "tar header: SUD_4.jpg",
+          "signature": "ustar @0x20600 name='SUD_4.jpg' size=8513 octal 0o20501",
+          "entropy": 1.12,
+          "confidence": "high",
+          "notes": "POSIX header; 512B; mode 0444"
+        },
+        {
+          "start_offset": 133120,
+          "end_offset": 141633,
+          "size": 8513,
+          "type": "JPEG image data: SUD_4.jpg",
+          "signature": "FFD8FFE0 JFIF ... FFD9",
+          "entropy": 7.51,
+          "confidence": "high",
+          "notes": "JPEG 8513 bytes; SOI FFD8 EOI FFD9 verified; entropy 7.51; dimensions unknown without parsing SOF"
+        },
+        {
+          "start_offset": 141633,
+          "end_offset": 141824,
+          "size": 191,
+          "type": "tar data padding",
+          "signature": "00* to 512B boundary",
+          "entropy": 0.0,
+          "confidence": "high",
+          "notes": "191 zero bytes padding"
+        },
+        {
+          "start_offset": 141824,
+          "end_offset": 142336,
+          "size": 512,
+          "type": "tar header: SUD_10.jpg",
+          "signature": "ustar @0x22A00 name='SUD_10.jpg' size=8351 octal 0o20237",
+          "entropy": 1.137,
+          "confidence": "high",
+          "notes": "POSIX header; 512B; mode 0444"
+        },
+        {
+          "start_offset": 142336,
+          "end_offset": 150687,
+          "size": 8351,
+          "type": "JPEG image data: SUD_10.jpg",
+          "signature": "FFD8FFE0 JFIF ... FFD9",
+          "entropy": 7.334,
+          "confidence": "high",
+          "notes": "JPEG 8351 bytes; SOI FFD8 EOI FFD9 verified; entropy 7.33; dimensions unknown without parsing SOF"
+        },
+        {
+          "start_offset": 150687,
+          "end_offset": 151040,
+          "size": 353,
+          "type": "tar data padding",
+          "signature": "00* to 512B boundary",
+          "entropy": 0.0,
+          "confidence": "high",
+          "notes": "353 zero bytes padding"
+        },
+        {
+          "start_offset": 151040,
+          "end_offset": 151552,
+          "size": 512,
+          "type": "tar header: svb_orange.jpg",
+          "signature": "ustar @0x24E00 name='svb_orange.jpg' size=131440 octal 0o400560",
+          "entropy": 1.214,
+          "confidence": "high",
+          "notes": "POSIX header; 512B; mode 0444"
+        },
+        {
+          "start_offset": 151552,
+          "end_offset": 282992,
+          "size": 131440,
+          "type": "JPEG image data: svb_orange.jpg",
+          "signature": "FFD8FFE0 JFIF ... FFD9",
+          "entropy": 6.722,
+          "confidence": "high",
+          "notes": "JPEG 131440 bytes; SOI FFD8 EOI FFD9 verified; entropy 6.72; dimensions unknown without parsing SOF"
+        },
+        {
+          "start_offset": 282992,
+          "end_offset": 283136,
+          "size": 144,
+          "type": "tar data padding",
+          "signature": "00* to 512B boundary",
+          "entropy": 0.0,
+          "confidence": "high",
+          "notes": "144 zero bytes padding"
+        },
+        {
+          "start_offset": 283136,
+          "end_offset": 283648,
+          "size": 512,
+          "type": "tar header: low_battery_alert.jpg",
+          "signature": "ustar @0x45200 name='low_battery_alert.jpg' size=12925 octal 0o31175",
+          "entropy": 1.336,
+          "confidence": "high",
+          "notes": "POSIX header; 512B; mode 0444"
+        },
+        {
+          "start_offset": 283648,
+          "end_offset": 296573,
+          "size": 12925,
+          "type": "JPEG image data: low_battery_alert.jpg",
+          "signature": "FFD8FFE0 JFIF ... FFD9",
+          "entropy": 7.239,
+          "confidence": "high",
+          "notes": "JPEG 12925 bytes; SOI FFD8 EOI FFD9 verified; entropy 7.24; dimensions unknown without parsing SOF"
+        },
+        {
+          "start_offset": 296573,
+          "end_offset": 296960,
+          "size": 387,
+          "type": "tar data padding",
+          "signature": "00* to 512B boundary",
+          "entropy": 0.0,
+          "confidence": "high",
+          "notes": "387 zero bytes padding"
+        },
+        {
+          "start_offset": 296960,
+          "end_offset": 297472,
+          "size": 512,
+          "type": "tar header: logo.jpg",
+          "signature": "ustar @0x48800 name='logo.jpg' size=122499 octal 0o357203",
+          "entropy": 1.118,
+          "confidence": "high",
+          "notes": "POSIX header; 512B; mode 0444"
+        },
+        {
+          "start_offset": 297472,
+          "end_offset": 419971,
+          "size": 122499,
+          "type": "JPEG image data: logo.jpg",
+          "signature": "FFD8FFE0 JFIF ... FFD9",
+          "entropy": 4.93,
+          "confidence": "high",
+          "notes": "JPEG 122499 bytes; SOI FFD8 EOI FFD9 verified; entropy 4.93; dimensions unknown without parsing SOF"
+        },
+        {
+          "start_offset": 419971,
+          "end_offset": 420352,
+          "size": 381,
+          "type": "tar data padding",
+          "signature": "00* to 512B boundary",
+          "entropy": 0.0,
+          "confidence": "high",
+          "notes": "381 zero bytes padding"
+        },
+        {
+          "start_offset": 420352,
+          "end_offset": 420864,
+          "size": 512,
+          "type": "tar header: SUD_5.jpg",
+          "signature": "ustar @0x66A00 name='SUD_5.jpg' size=8601 octal 0o20631",
+          "entropy": 1.131,
+          "confidence": "high",
+          "notes": "POSIX header; 512B; mode 0444"
+        },
+        {
+          "start_offset": 420864,
+          "end_offset": 429465,
+          "size": 8601,
+          "type": "JPEG image data: SUD_5.jpg",
+          "signature": "FFD8FFE0 JFIF ... FFD9",
+          "entropy": 7.549,
+          "confidence": "high",
+          "notes": "JPEG 8601 bytes; SOI FFD8 EOI FFD9 verified; entropy 7.55; dimensions unknown without parsing SOF"
+        },
+        {
+          "start_offset": 429465,
+          "end_offset": 429568,
+          "size": 103,
+          "type": "tar data padding",
+          "signature": "00* to 512B boundary",
+          "entropy": 0.0,
+          "confidence": "high",
+          "notes": "103 zero bytes padding"
+        },
+        {
+          "start_offset": 429568,
+          "end_offset": 430080,
+          "size": 512,
+          "type": "tar header: SUD_0.jpg",
+          "signature": "ustar @0x68E00 name='SUD_0.jpg' size=8517 octal 0o20505",
+          "entropy": 1.114,
+          "confidence": "high",
+          "notes": "POSIX header; 512B; mode 0444"
+        },
+        {
+          "start_offset": 430080,
+          "end_offset": 438597,
+          "size": 8517,
+          "type": "JPEG image data: SUD_0.jpg",
+          "signature": "FFD8FFE0 JFIF ... FFD9",
+          "entropy": 7.509,
+          "confidence": "high",
+          "notes": "JPEG 8517 bytes; SOI FFD8 EOI FFD9 verified; entropy 7.51; dimensions unknown without parsing SOF"
+        },
+        {
+          "start_offset": 438597,
+          "end_offset": 438784,
+          "size": 187,
+          "type": "tar data padding",
+          "signature": "00* to 512B boundary",
+          "entropy": 0.0,
+          "confidence": "high",
+          "notes": "187 zero bytes padding"
+        },
+        {
+          "start_offset": 438784,
+          "end_offset": 439296,
+          "size": 512,
+          "type": "tar header: battery_temperature_block_error.jpg",
+          "signature": "ustar @0x6B200 name='battery_temperature_block_error.jpg' size=9772 octal 0o23054",
+          "entropy": 1.541,
+          "confidence": "high",
+          "notes": "POSIX header; 512B; mode 0444"
+        },
+        {
+          "start_offset": 439296,
+          "end_offset": 449068,
+          "size": 9772,
+          "type": "JPEG image data: battery_temperature_block_error.jpg",
+          "signature": "FFD8FFE0 JFIF ... FFD9",
+          "entropy": 6.744,
+          "confidence": "high",
+          "notes": "JPEG 9772 bytes; SOI FFD8 EOI FFD9 verified; entropy 6.74; dimensions unknown without parsing SOF"
+        },
+        {
+          "start_offset": 449068,
+          "end_offset": 449536,
+          "size": 468,
+          "type": "tar data padding",
+          "signature": "00* to 512B boundary",
+          "entropy": 0.0,
+          "confidence": "high",
+          "notes": "468 zero bytes padding"
+        },
+        {
+          "start_offset": 449536,
+          "end_offset": 450048,
+          "size": 512,
+          "type": "tar header: warning_svb.jpg",
+          "signature": "ustar @0x6DC00 name='warning_svb.jpg' size=511198 octal 0o1746336",
+          "entropy": 1.253,
+          "confidence": "high",
+          "notes": "POSIX header; 512B; mode 0444"
+        },
+        {
+          "start_offset": 450048,
+          "end_offset": 961246,
+          "size": 511198,
+          "type": "JPEG image data: warning_svb.jpg",
+          "signature": "FFD8FFE0 JFIF ... FFD9",
+          "entropy": 7.6,
+          "confidence": "high",
+          "notes": "JPEG 511198 bytes; SOI FFD8 EOI FFD9 verified; entropy 7.60; dimensions unknown without parsing SOF"
+        },
+        {
+          "start_offset": 961246,
+          "end_offset": 961536,
+          "size": 290,
+          "type": "tar data padding",
+          "signature": "00* to 512B boundary",
+          "entropy": 0.0,
+          "confidence": "high",
+          "notes": "290 zero bytes padding"
+        },
+        {
+          "start_offset": 961536,
+          "end_offset": 962048,
+          "size": 512,
+          "type": "tar header: android_logo.jpg",
+          "signature": "ustar @0xEAC00 name='android_logo.jpg' size=14158 octal 0o33516",
+          "entropy": 1.245,
+          "confidence": "high",
+          "notes": "POSIX header; 512B; mode 0444"
+        },
+        {
+          "start_offset": 962048,
+          "end_offset": 976206,
+          "size": 14158,
+          "type": "JPEG image data: android_logo.jpg",
+          "signature": "FFD8FFE0 JFIF ... FFD9",
+          "entropy": 7.084,
+          "confidence": "high",
+          "notes": "JPEG 14158 bytes; SOI FFD8 EOI FFD9 verified; entropy 7.08; dimensions unknown without parsing SOF"
+        },
+        {
+          "start_offset": 976206,
+          "end_offset": 976384,
+          "size": 178,
+          "type": "tar data padding",
+          "signature": "00* to 512B boundary",
+          "entropy": 0.0,
+          "confidence": "high",
+          "notes": "178 zero bytes padding"
+        },
+        {
+          "start_offset": 976384,
+          "end_offset": 976896,
+          "size": 512,
+          "type": "tar header: secure_error.jpg",
+          "signature": "ustar @0xEE600 name='secure_error.jpg' size=214385 octal 0o642561",
+          "entropy": 1.243,
+          "confidence": "high",
+          "notes": "POSIX header; 512B; mode 0444"
+        },
+        {
+          "start_offset": 976896,
+          "end_offset": 1191281,
+          "size": 214385,
+          "type": "JPEG image data: secure_error.jpg",
+          "signature": "FFD8FFE0 JFIF ... FFD9",
+          "entropy": 7.598,
+          "confidence": "high",
+          "notes": "JPEG 214385 bytes; SOI FFD8 EOI FFD9 verified; entropy 7.60; dimensions unknown without parsing SOF"
+        },
+        {
+          "start_offset": 1191281,
+          "end_offset": 1191424,
+          "size": 143,
+          "type": "tar data padding",
+          "signature": "00* to 512B boundary",
+          "entropy": 0.0,
+          "confidence": "high",
+          "notes": "143 zero bytes padding"
+        },
+        {
+          "start_offset": 1191424,
+          "end_offset": 1191936,
+          "size": 512,
+          "type": "tar header: warning.jpg",
+          "signature": "ustar @0x122E00 name='warning.jpg' size=474388 octal 0o1636424",
+          "entropy": 1.173,
+          "confidence": "high",
+          "notes": "POSIX header; 512B; mode 0444"
+        },
+        {
+          "start_offset": 1191936,
+          "end_offset": 1666324,
+          "size": 474388,
+          "type": "JPEG image data: warning.jpg",
+          "signature": "FFD8FFE0 JFIF ... FFD9",
+          "entropy": 7.588,
+          "confidence": "high",
+          "notes": "JPEG 474388 bytes; SOI FFD8 EOI FFD9 verified; entropy 7.59; dimensions unknown without parsing SOF"
+        },
+        {
+          "start_offset": 1666324,
+          "end_offset": 1666560,
+          "size": 236,
+          "type": "tar data padding",
+          "signature": "00* to 512B boundary",
+          "entropy": 0.0,
+          "confidence": "high",
+          "notes": "236 zero bytes padding"
+        },
+        {
+          "start_offset": 1666560,
+          "end_offset": 1667072,
+          "size": 512,
+          "type": "tar header: SUD_6.jpg",
+          "signature": "ustar @0x196E00 name='SUD_6.jpg' size=8559 octal 0o20557",
+          "entropy": 1.134,
+          "confidence": "high",
+          "notes": "POSIX header; 512B; mode 0444"
+        },
+        {
+          "start_offset": 1667072,
+          "end_offset": 1675631,
+          "size": 8559,
+          "type": "JPEG image data: SUD_6.jpg",
+          "signature": "FFD8FFE0 JFIF ... FFD9",
+          "entropy": 7.531,
+          "confidence": "high",
+          "notes": "JPEG 8559 bytes; SOI FFD8 EOI FFD9 verified; entropy 7.53; dimensions unknown without parsing SOF"
+        },
+        {
+          "start_offset": 1675631,
+          "end_offset": 1675776,
+          "size": 145,
+          "type": "tar data padding",
+          "signature": "00* to 512B boundary",
+          "entropy": 0.0,
+          "confidence": "high",
+          "notes": "145 zero bytes padding"
+        },
+        {
+          "start_offset": 1675776,
+          "end_offset": 1676288,
+          "size": 512,
+          "type": "tar header: download.jpg",
+          "signature": "ustar @0x199200 name='download.jpg' size=142173 octal 0o425535",
+          "entropy": 1.182,
+          "confidence": "high",
+          "notes": "POSIX header; 512B; mode 0444"
+        },
+        {
+          "start_offset": 1676288,
+          "end_offset": 1818461,
+          "size": 142173,
+          "type": "JPEG image data: download.jpg",
+          "signature": "FFD8FFE0 JFIF ... FFD9",
+          "entropy": 7.433,
+          "confidence": "high",
+          "notes": "JPEG 142173 bytes; SOI FFD8 EOI FFD9 verified; entropy 7.43; dimensions unknown without parsing SOF"
+        },
+        {
+          "start_offset": 1818461,
+          "end_offset": 1818624,
+          "size": 163,
+          "type": "tar data padding",
+          "signature": "00* to 512B boundary",
+          "entropy": 0.0,
+          "confidence": "high",
+          "notes": "163 zero bytes padding"
+        },
+        {
+          "start_offset": 1818624,
+          "end_offset": 1819136,
+          "size": 512,
+          "type": "tar header: lpm.jpg",
+          "signature": "ustar @0x1BC000 name='lpm.jpg' size=6877 octal 0o15335",
+          "entropy": 1.098,
+          "confidence": "high",
+          "notes": "POSIX header; 512B; mode 0444"
+        },
+        {
+          "start_offset": 1819136,
+          "end_offset": 1826013,
+          "size": 6877,
+          "type": "JPEG image data: lpm.jpg",
+          "signature": "FFD8FFE0 JFIF ... FFD9",
+          "entropy": 7.336,
+          "confidence": "high",
+          "notes": "JPEG 6877 bytes; SOI FFD8 EOI FFD9 verified; entropy 7.34; dimensions unknown without parsing SOF"
+        },
+        {
+          "start_offset": 1826013,
+          "end_offset": 1826304,
+          "size": 291,
+          "type": "tar data padding",
+          "signature": "00* to 512B boundary",
+          "entropy": 0.0,
+          "confidence": "high",
+          "notes": "291 zero bytes padding"
+        },
+        {
+          "start_offset": 1826304,
+          "end_offset": 1826816,
+          "size": 512,
+          "type": "tar header: download_error.jpg",
+          "signature": "ustar @0x1BDE00 name='download_error.jpg' size=125304 octal 0o364570",
+          "entropy": 1.288,
+          "confidence": "high",
+          "notes": "POSIX header; 512B; mode 0444"
+        },
+        {
+          "start_offset": 1826816,
+          "end_offset": 1952120,
+          "size": 125304,
+          "type": "JPEG image data: download_error.jpg",
+          "signature": "FFD8FFE0 JFIF ... FFD9",
+          "entropy": 7.593,
+          "confidence": "high",
+          "notes": "JPEG 125304 bytes; SOI FFD8 EOI FFD9 verified; entropy 7.59; dimensions unknown without parsing SOF"
+        },
+        {
+          "start_offset": 1952120,
+          "end_offset": 1952256,
+          "size": 136,
+          "type": "tar data padding",
+          "signature": "00* to 512B boundary",
+          "entropy": 0.0,
+          "confidence": "high",
+          "notes": "136 zero bytes padding"
+        },
+        {
+          "start_offset": 1952256,
+          "end_offset": 1952768,
+          "size": 512,
+          "type": "tar header: booting_warning.jpg",
+          "signature": "ustar @0x1DCA00 name='booting_warning.jpg' size=80893 octal 0o235775",
+          "entropy": 1.299,
+          "confidence": "high",
+          "notes": "POSIX header; 512B; mode 0444"
+        },
+        {
+          "start_offset": 1952768,
+          "end_offset": 2033661,
+          "size": 80893,
+          "type": "JPEG image data: booting_warning.jpg",
+          "signature": "FFD8FFE0 JFIF ... FFD9",
+          "entropy": 7.594,
+          "confidence": "high",
+          "notes": "JPEG 80893 bytes; SOI FFD8 EOI FFD9 verified; entropy 7.59; dimensions unknown without parsing SOF"
+        },
+        {
+          "start_offset": 2033661,
+          "end_offset": 2033664,
+          "size": 3,
+          "type": "tar data padding",
+          "signature": "00* to 512B boundary",
+          "entropy": 0.0,
+          "confidence": "high",
+          "notes": "3 zero bytes padding"
+        },
+        {
+          "start_offset": 2033664,
+          "end_offset": 2034176,
+          "size": 512,
+          "type": "tar header: device_lock.jpg",
+          "signature": "ustar @0x1F0800 name='device_lock.jpg' size=317129 octal 0o1153311",
+          "entropy": 1.244,
+          "confidence": "high",
+          "notes": "POSIX header; 512B; mode 0444"
+        },
+        {
+          "start_offset": 2034176,
+          "end_offset": 2351305,
+          "size": 317129,
+          "type": "JPEG image data: device_lock.jpg",
+          "signature": "FFD8FFE0 JFIF ... FFD9",
+          "entropy": 7.59,
+          "confidence": "high",
+          "notes": "JPEG 317129 bytes; SOI FFD8 EOI FFD9 verified; entropy 7.59; dimensions unknown without parsing SOF"
+        },
+        {
+          "start_offset": 2351305,
+          "end_offset": 2351616,
+          "size": 311,
+          "type": "tar data padding",
+          "signature": "00* to 512B boundary",
+          "entropy": 0.0,
+          "confidence": "high",
+          "notes": "311 zero bytes padding"
+        },
+        {
+          "start_offset": 2351616,
+          "end_offset": 2352128,
+          "size": 512,
+          "type": "tar header: SUD_8.jpg",
+          "signature": "ustar @0x23E200 name='SUD_8.jpg' size=8679 octal 0o20747",
+          "entropy": 1.139,
+          "confidence": "high",
+          "notes": "POSIX header; 512B; mode 0444"
+        },
+        {
+          "start_offset": 2352128,
+          "end_offset": 2360807,
+          "size": 8679,
+          "type": "JPEG image data: SUD_8.jpg",
+          "signature": "FFD8FFE0 JFIF ... FFD9",
+          "entropy": 7.573,
+          "confidence": "high",
+          "notes": "JPEG 8679 bytes; SOI FFD8 EOI FFD9 verified; entropy 7.57; dimensions unknown without parsing SOF"
+        },
+        {
+          "start_offset": 2360807,
+          "end_offset": 2360832,
+          "size": 25,
+          "type": "tar data padding",
+          "signature": "00* to 512B boundary",
+          "entropy": 0.0,
+          "confidence": "high",
+          "notes": "25 zero bytes padding"
+        },
+        {
+          "start_offset": 2360832,
+          "end_offset": 2361344,
+          "size": 512,
+          "type": "tar header: setting_logo.jpg",
+          "signature": "ustar @0x240600 name='setting_logo.jpg' size=23959 octal 0o56627",
+          "entropy": 1.25,
+          "confidence": "high",
+          "notes": "POSIX header; 512B; mode 0444"
+        },
+        {
+          "start_offset": 2361344,
+          "end_offset": 2385303,
+          "size": 23959,
+          "type": "JPEG image data: setting_logo.jpg",
+          "signature": "FFD8FFE0 JFIF ... FFD9",
+          "entropy": 7.472,
+          "confidence": "high",
+          "notes": "JPEG 23959 bytes; SOI FFD8 EOI FFD9 verified; entropy 7.47; dimensions unknown without parsing SOF"
+        },
+        {
+          "start_offset": 2385303,
+          "end_offset": 2385408,
+          "size": 105,
+          "type": "tar data padding",
+          "signature": "00* to 512B boundary",
+          "entropy": 0.0,
+          "confidence": "high",
+          "notes": "105 zero bytes padding"
+        },
+        {
+          "start_offset": 2385408,
+          "end_offset": 2385920,
+          "size": 512,
+          "type": "tar header: device_unlock.jpg",
+          "signature": "ustar @0x246600 name='device_unlock.jpg' size=655398 octal 0o2400046",
+          "entropy": 1.27,
+          "confidence": "high",
+          "notes": "POSIX header; 512B; mode 0444"
+        },
+        {
+          "start_offset": 2385920,
+          "end_offset": 3041318,
+          "size": 655398,
+          "type": "JPEG image data: device_unlock.jpg",
+          "signature": "FFD8FFE0 JFIF ... FFD9",
+          "entropy": 7.641,
+          "confidence": "high",
+          "notes": "JPEG 655398 bytes; SOI FFD8 EOI FFD9 verified; entropy 7.64; dimensions unknown without parsing SOF"
+        },
+        {
+          "start_offset": 3041318,
+          "end_offset": 3041792,
+          "size": 474,
+          "type": "tar data padding",
+          "signature": "00* to 512B boundary",
+          "entropy": 0.0,
+          "confidence": "high",
+          "notes": "474 zero bytes padding"
+        },
+        {
+          "start_offset": 3041792,
+          "end_offset": 3042304,
+          "size": 512,
+          "type": "tar header: SUD_9.jpg",
+          "signature": "ustar @0x2E6A00 name='SUD_9.jpg' size=8597 octal 0o20625",
+          "entropy": 1.139,
+          "confidence": "high",
+          "notes": "POSIX header; 512B; mode 0444"
+        },
+        {
+          "start_offset": 3042304,
+          "end_offset": 3050901,
+          "size": 8597,
+          "type": "JPEG image data: SUD_9.jpg",
+          "signature": "FFD8FFE0 JFIF ... FFD9",
+          "entropy": 7.547,
+          "confidence": "high",
+          "notes": "JPEG 8597 bytes; SOI FFD8 EOI FFD9 verified; entropy 7.55; dimensions unknown without parsing SOF"
+        },
+        {
+          "start_offset": 3050901,
+          "end_offset": 3051008,
+          "size": 107,
+          "type": "tar data padding",
+          "signature": "00* to 512B boundary",
+          "entropy": 0.0,
+          "confidence": "high",
+          "notes": "107 zero bytes padding"
+        },
+        {
+          "start_offset": 3051008,
+          "end_offset": 3051520,
+          "size": 1024,
+          "type": "tar EOA marker",
+          "signature": "00* x1024 (two zero blocks)",
+          "entropy": 0.0,
+          "confidence": "high",
+          "notes": "Tar spec end-of-archive"
+        },
+        {
+          "start_offset": 3052032,
+          "end_offset": 3062544,
+          "size": 10512,
+          "type": "trailing zero fill",
+          "signature": "00*",
+          "entropy": 0.0,
+          "confidence": "high",
+          "notes": "10512 bytes zero padding to reach 3062544 EOF; possibly alignment to block device page"
+        }
+      ],
+      "notes": "Tar of param images used by download mode / ldfw. Not boot-critical but contains display artifacts. 27 JPEGs total 2.7MB payload, entropy 6.5-7.9. Straightforward extraction via tar -xf. Aggregated tar region 0-0x2E8E00 plus 11KB zero tail."
+    }
+  ],
+  "corpus_summary": "3 primary binaries: 2 sparse boot images (dtp 2MB, fld 4MB) sharing AArch64 code, string tables, massive zero BSS; 1 dense tar archive (up_param 2.92MB) with 27 JPEGs. No compression/encryption anomalies outside normal JPEG; no ELF/PE headers. dtp's PLUG-IN-SIP + DRMFW strings suggest TEE; fld's BL1/EPBL + AVB + SLSI cert indicate secure boot. Both have tiny sig footers at EOF. Entropy confirms: code ~5.3-6.1, strings ~4-5, zeros 0.0, JPEG/certs ~7-7.9, AVB descriptors ~7.1. Most interesting files: fld.bin (boot chain) then dtp.bin (DRM/Widevine). Up_param is lowest priority (asset extraction).",
+  "next_steps": [
+    "Extract up_param.bin: tar -xf up_param.bin -C output/up_param_jpegs; verify 27 JPEGs with identify/lp;",
+    "Disassemble dtp.bin A64 code 0x40-0x1600 with capstone (aarch64) and fld.bin 0x0-0x2A00; map vectors; check BTF/DTP references to harx_stage1;",
+    "Parse AVB structures in fld.bin: avbtool info_image --image fld.bin ; dd if=fld.bin bs=1 skip=20480 count=2064 of=vbmeta; validate hash of fldDel1mq;",
+    "Carve fld cert region 0x3600-0x4400 and dtp tail 0x1FFDF0-0x200000; attempt openssl asn1parse / DER decode; check for RSA-2048/ECDSA-P256;",
+    "Probe sboot/ldfw/tzar family missing from corpus (see region_map_summary.txt 8-8MB images); request full BL tar for complete map if needed;",
+    "Run binwalk -e -y lz4 or pip binwalk signature scan on fld/tzar excluded here but should confirm no lz4 inside present files (checked: negative);",
+    "Generate entropy plot per 256B block for visual report (matplotlib) and attach to region_map_report.md;"
+  ],
+  "summary": "3 primary binaries: 2 sparse boot images (dtp 2MB, fld 4MB) sharing AArch64 code, string tables, massive zero BSS; 1 dense tar archive (up_param 2.92MB) with 27 JPEGs. No compression/encryption anomalies outside normal JPEG; no ELF/PE headers. dtp's PLUG-IN-SIP + DRMFW strings suggest TEE; fld's BL1/EPBL + AVB + SLSI cert indicate secure boot. Both have tiny sig footers at EOF. Entropy confirms: code ~5.3-6.1, strings ~4-5, zeros 0.0, JPEG/certs ~7-7.9, AVB descriptors ~7.1. Most interesting files: fld.bin (boot chain) then dtp.bin (DRM/Widevine). Up_param is lowest priority (asset extraction).",
+  "disassembly": {
+    "dtp_code": {
+      "slice": "0x40-0x1600 (5568B) vma 0xC2800040",
+      "tool": "capstone 5.0.7 + aarch64-linux-gnu-objdump",
+      "insns": 1392,
+      "coverage": "100%",
+      "entry": "adr x5, #0xc28033a0; str x30,[x5]; bl #0xc280013c; ... ret; ... (trampoline saves LR to 0xc28033a0)",
+      "key_functions": [
+        "memset-like loop at 0xC2800058: orr/shift, stp x1,[x0],#16, cmp/b.ne",
+        "DRMFW init at 0xC2800078: adrp x0/x3/x19 #0xc2803000; ldr x0,[x0,#0x2f8]; movk w1/w2 #0x8200; blr x4; cbnz",
+        "BUILD_INFO refs via adrp #0xc2803000 at 0xC28000F0,0xC280011C,0xC2800150 etc"
+      ],
+      "strings_xref": "adrp targets 0xc2803000 (BUILD_INFO page) and 0xc2802000 (DRMFW strings page 0x2000)",
+      "files": [
+        "capstone_dtp_0x40-0x1600_v2.txt",
+        "disasm_dtp_0x40-0x1600_a64.txt"
+      ],
+      "notes": "Disassembly 100% valid A64, no UDF, confirms high entropy ~5.2 is code not compressed. Vectors at header (C2800000 family) correctly referenced."
+    },
+    "fld_boot": {
+      "slices": {
+        "header_0x00-0x100": {
+          "insns": 40,
+          "udf": 1,
+          "note": "EL3 entry stub: ldr x20,#0xc8; cmp w20,#1; ldr x21,#0xd0; and #3; str wzr \u2013 BSS clear + mem zero loop at 0x70-0x80, branch to 0x1210, literal pool at 0x100"
+        },
+        "code_0x200-0x2A00": {
+          "insns": 2334,
+          "coverage": "91.2%",
+          "note": "Primary lib funcs: memcmp/strcmp/memcpy etc. Valid A64 after skipping 0x100-0x200 table"
+        },
+        "mixed_0x2A00-0x5000": {
+          "note": "Mostly UDF/inst invalid (data certs) except tiny stubs; confirms region 0x3600-0x4400 is not code"
+        }
+      },
+      "tool": "aarch64-linux-gnu-objdump + capstone",
+      "files": [
+        "capstone_fld_0x200-0x2A00_a64.txt",
+        "objdump_fld_0x200-0x2A00.txt",
+        "capstone_fld_0x28-0x100_bootentry.txt"
+      ],
+      "vectors": "Header first word 0x20 = header len, branch at 0x10->0x28 entry, literal pool at 0xE0-0x100 holds branch targets for BR at 0x98",
+      "strings": "BL1:ver, EPBL rx at 0x278A within slice shows .rodata tail; SLSI at 0x36D4 after code"
+    }
+  },
+  "avb_validation": {
+    "fld": {
+      "image": "fld.bin",
+      "has_footer": true,
+      "footer": {
+        "version": "1.0",
+        "image_size": 4194304,
+        "original_image_size": 17200,
+        "vbmeta_offset": 20480,
+        "vbmeta_size": 2112
+      },
+      "header": {
+        "min_libavb": "1.0",
+        "header_block": 256,
+        "auth_block": 576,
+        "aux_block": 1280,
+        "pubkey_sha1": "e559e2a59748626c5f90e5ced65b6628c6a92d99",
+        "algorithm": "SHA256_RSA4096",
+        "rollback_index": 0,
+        "release": "avbtool 1.2.0"
+      },
+      "descriptor": {
+        "type": "hash",
+        "image_size": 17200,
+        "hash": "sha256",
+        "partition": "fld",
+        "partition_full": "fldDel1mq",
+        "salt": "44656c316d711daa4fbbc2bf0d8f0b4236a63f03678646ba70770c921d6de483",
+        "digest": "fc715fee3d2f0b9789dfffb60748148aa60cfbc0e240df7a180a086f1cf73ab5"
+      },
+      "verification": "SUCCESS: vbmeta footer + SHA256_RSA4096 vbmeta struct verified; fld hash verified (salt+image[0:17200] sha256 == digest) \u2013 recomputed and matches",
+      "pubkey": {
+        "bits": 4096,
+        "sha1": "e559e2a59748626c5f90e5ced65b6628c6a92d99",
+        "pem_first_line": "-----BEGIN PUBLIC KEY----- MIICIjAN...",
+        "converted_pem": "/tmp/fld_pubkey_converted.pem",
+        "raw_avb_pubkey": "/tmp/fld_pubkey_raw.bin (1032B: 8B header + 512B n + 512B rr, n0inv 2813349539)"
+      },
+      "files": [
+        "vbmeta_extracted.bin (2064B)",
+        "/tmp/fld_pubkey_raw.bin",
+        "/tmp/fld_pubkey_converted.pem"
+      ],
+      "notes": "AVB covers only first 17200B (boot code), not full 4M partition; remainder is zeros+vbmeta+footer+padding. Hash verified manually via python hashlib sha256(salt||image)."
+    },
+    "sboot": {
+      "image": "sboot.bin (from L001, 8M, complementary to L002 set)",
+      "has_footer": true,
+      "footer": {
+        "version": "1.0",
+        "image_size": 8388608,
+        "original_image_size": 6099760,
+        "vbmeta_offset": 6103040,
+        "vbmeta_size": 2112
+      },
+      "header": {
+        "pubkey_sha1": "e559e2a59748626c5f90e5ced65b6628c6a92d99",
+        "algorithm": "SHA256_RSA4096",
+        "same_key_as_fld": true
+      },
+      "descriptor": {
+        "type": "hash",
+        "image_size": 6099760,
+        "partition": "bootloader",
+        "salt": "a78b862a762741bffff828fbcf13bba43bfd1171f978ac0eb1ff97e8fc87b8d7",
+        "digest": "e984098b52e8068ee1bf16d9765926118dc462a5cc44a95d78192d7c180f6604"
+      },
+      "verification": "SUCCESS: vbmeta verified; bootloader hash verified (salt+image[0:6099760] sha256 matches)",
+      "notes": "Same RSA4096 key (sha1 e559...) as fld, indicates shared Samsung signing key for bootloader chain."
+    },
+    "dtp": {
+      "image": "dtp.bin",
+      "has_footer": false,
+      "avb": "No AVB footer \u2013 binwalk/avbtool: 'Given image does not look like a vbmeta image.'",
+      "notes": "PLUG-IN-SIP plugin not AVB-signed via footer; tail sig 528B at 0x1FFDF0 is custom, not AVB."
+    },
+    "up_param": {
+      "image": "up_param.bin",
+      "has_footer": false,
+      "avb": "No AVB footer \u2013 GNU tar, not vbmeta",
+      "notes": "Not in AVB chain; param partition display images."
+    },
+    "tools": [
+      "python3 /tmp/avbtool.py (LineageOS android_external_avb/master, AVB 1.3)",
+      "openssl rsa -pubin",
+      "python hashlib manual recompute"
+    ]
+  },
+  "asn1_analysis": {
+    "fld_slsicert_bin": {
+      "file": "fld_slsicert.bin (3584B @0x3600-0x4400 carve)",
+      "structure": [
+        "0x3600-0x36D4: zeros (212B pad)",
+        "0x36D4: SLSI header 32B: 53 4C 53 49 1E 9A 50 6A 00 00 00 00 0B 00 00 00 04 00 00 00 ... (SLSI magic + ver 0x6A509A1E LE 1783667230 + count 11 + type 4)",
+        "0x3778-0x3880: high-entropy blobs 68 D0 27 B7... (maybe RSA pubkey/SIG)",
+        "0x3C00: sparse 20B A6 D3 F3 3F... (entropy 1.96, maybe key header)",
+        "0x3E00-0x3F80: two 512B high-entropy (6.24/5.34) blobs with pattern Eb 41 20 1A ... and C3 AE... (C3 AE maybe UTF-8 artifact from binary being interpreted as text? Actually bytes are binary but high C3 prefix suggests not DER)",
+        "0x4000-0x4300: board strings EVT00 etc (plaintext, 3.4-4.8 ent)"
+      ],
+      "openssl_asn1parse": "FAIL: 'Error in encoding / header too long' for both DER and PEM attempts \u2013 confirms NOT standard ASN.1 DER/X509. Also tested chunk_3C00/3E00/3F00 individually \u2013 all fail or return EOC only.",
+      "hexdump_verification": "Provided in region_map_report.md \u00a75.2 sub-table + earlier hexdumps",
+      "hypothesis": "Samsung proprietary SLSI certificate format, not X.509; likely contains ECDSA/RSA key + HMAC. First blob at 0x3778 may be 256B ECC pubkey + sig. No 30 82 SEQUENCE found after scanning full fld.bin for ASN1 \u2013 negative result is significant.",
+      "next": "Attempt Samsung SLSI parser (reverse from sboot LDFW), or brute HMAC check; try parsing as little-endian structs not BER."
+    },
+    "dtp_sig_bin": {
+      "file": "dtp_sig.bin (528B @0x1FFDF0-0x200000)",
+      "structure": [
+        "0x00-0x0B: header 0B 00 00 00 04 00 00 00 01 00 00 00 = little-endian {count 11, type 4, version 1} \u2013 plausible TLV",
+        "0x0C-0x1F: 83 F5 A1 43 00 00 00 00 ... (maybe address or hash)",
+        "0x20-0x5F: two high-entropy 44+B blobs (62 D7 F7 C9 ... and 6C 6A 66 F5 ...) split by zeros at 0x40 and 0x60 \u2013 resembles two 256B RSA signatures or 32B hashes + padding",
+        "0x80-0x210: remaining 400B high-entropy with repeated C3 prefix (artifact of raw binary interpreted as UTF8? Actually bytes are binary 0x9x-0xE0 range, not C3)",
+        "Overall entropy 6.25 avg, 4.1-4.8 per 32B window"
+      ],
+      "openssl_asn1parse": "FAIL \u2013 only EOC / <ASN1 11> with 0 length \u2013 no valid DER",
+      "strings": "Occasional printable runs (AXWY, m-pg) but no PEM header '-----BEGIN'",
+      "hypothesis_alternatives": [
+        "H1 (likely): 528B = 512B RSA4096 signature + 16B header (11/04/01 + hash) \u2013 header at 0x00 matches AvbRSAPublicKeyHeader pattern (num_bits 4096 = 0x1000 BE at 0x02?) Actually at 0x02 we have 04 00 00 00 = 4, not 0x1000; but 0B 00 00 00 could be 11 certs?",
+        "H2: 256B ECDSA-P256 sig + 256B hash chain + 16B header",
+        "H3: Samsung SIP auth token, not X509 \u2013 requires TEE emulator to verify"
+      ],
+      "notes": "Not AVB, not PKCS#7, not PEM; custom Samsung TrustZone plugin signature. Next: carve and attempt to verify against dtp code hash with pubkey from keystorage.bin (missing)."
+    },
+    "scanned_full_fld_for_30_82": "Negative \u2013 no 0x30 0x82 ASN1 SEQUENCE with valid length found in fld.bin via brute scan",
+    "tool": "openssl 3.0.2 asn1parse, x509 -noout, manual hex + entropy"
+  },
+  "missing_bl_set": {
+    "available": [
+      {
+        "name": "sboot.bin",
+        "size": 8388608,
+        "hr": "8.00MB",
+        "source": "L001 corpus (cef4c0d...)",
+        "header": "98 00 00 00 69 0A 7E 67 ... entry @0x20: 40 09 00 58 ... EL3",
+        "avb": "verified hash bootloader, same RSA4096 key as fld"
+      },
+      {
+        "name": "fld.bin",
+        "size": 4194304,
+        "hr": "4.00MB",
+        "source": "L002 corpus",
+        "avb": "verified fldDel1mq"
+      },
+      {
+        "name": "dtp.bin",
+        "size": 2097152,
+        "hr": "2.00MB",
+        "source": "L002 corpus",
+        "avb": "none, PLUG-IN-SIP"
+      },
+      {
+        "name": "up_param.bin",
+        "size": 3062544,
+        "hr": "2.92MB",
+        "source": "L002 corpus",
+        "tar": "27 JPEGs"
+      }
+    ],
+    "missing": [
+      {
+        "name": "ldfw.img",
+        "size": 8388608,
+        "hr": "8.00MB",
+        "role": "LOADFW EL3 loader, predecessor to TZSW/TZAR per sboot strings BL2->LDFW"
+      },
+      {
+        "name": "tzar.img",
+        "size": 5767952,
+        "hr": "5.50MB",
+        "role": "TZ Archive (TrustZone OS bundle)"
+      },
+      {
+        "name": "tzsw.img",
+        "size": 2097152,
+        "hr": "2.00MB",
+        "role": "TZ Software (Secure OS)"
+      },
+      {
+        "name": "harx.bin",
+        "size": 3145728,
+        "hr": "3.00MB",
+        "role": "HARX \u2013 likely DRM/Widevine companion to dtp (same 2022 build family?)"
+      },
+      {
+        "name": "keystorage.bin",
+        "size": 524288,
+        "hr": "0.50MB",
+        "role": "Key storage \u2013 contains RSA pubkey for dtp_sig verification, needed for sig check"
+      },
+      {
+        "name": "vbmeta.img",
+        "size": 10128,
+        "hr": "0.01MB",
+        "role": "Standalone vbmeta \u2013 but fld/sboot already contain embedded vbmeta; maybe super?"
+      },
+      {
+        "name": "ssp.img",
+        "size": 770048,
+        "hr": "0.73MB",
+        "role": "Secure Storage Processor?"
+      },
+      {
+        "name": "uh.bin",
+        "size": 294312,
+        "hr": "0.28MB",
+        "role": "UH \u2013 maybe U-Boot helper or userland helper"
+      }
+    ],
+    "source_hint": "BL_tar_filelist.txt lists 12x *.lz4 (sboot.bin.lz4|ldfw.img.lz4|...) + BL_components_sizes.txt gives ls -lh of /tmp/bl_extract \u2013 indicates original BL tar was fetched as lz4 compressed set and decompressed to /tmp/bl_extract at 2026-07-10, but current env has only 3/12 in L002 plus 1 in L001 (8.00MB sboot). Total manifest 8+8+5.5+2+4+3+2+0.28+0.5+0.01+0.73+2.92 = 36.94 MB total BL.",
+    "request": "To complete full region map (36.94MB), request decompressed BL set or original *.lz4 tar from build server /tmp/bl_extract backup or AP/CSC tar. Priority order: ldfw.img (8M, loader), tzsw+tzar (TrustZone), harx.bin (drm companion to dtp), keystorage (cert chain). Without harx/keystorage, dtp_sig cannot be cryptographically validated. Upstream source: SM-A266B_EUR_XX_EKEY8 build 20260710160341 (from fld strings).",
+    "verification": "Available sboot hash cef4c0d... matches L001 sboot.sha256; fld/dtp/up_param hashes verified against L002. Missing files sizes are from BL_components_sizes.txt (ls -lh output).",
+    "next_steps": [
+      "Obtain lz4 set: find / -name '*.lz4' or request from artefacts: `find /workspaces -name '*.lz4'` currently only apt cache lz4, not BL. Contact lab admin for /tmp/bl_extract recovery or re-extract from source tar if still in history.",
+      "Once obtained: `lz4 -d ldfw.img.lz4 ldfw.img && sha256sum -c` then repeat header/entropy/AVB/disasm pipeline (same as dtp/fld) to extend region_map.json from 3 to 12 files.",
+      "Priority: harx.bin + dtp.bin pair analysis (likely share DRMFW version If0d74fd) + keystorage.bin for RSA pubkey matching dtp_sig."
+    ]
+  },
+  "extended_summary": "Enhanced via A64 disasm (capstone/objdump), AVB verification (avbtool+openssl+hashlib), ASN1 cert parse (openssl, negative for SLSI/sip), and missing BL lz4 manifest reconstruction (4/12 present, 8 missing, 36.94MB total). sboot and fld share same RSA4096 key e559e2a5..., dtp is not AVB but custom sig 528B, SLSI cert is proprietary not DER.",
+  "method_extended": "Added: capstone 5.0.7 A64 disasm, aarch64-linux-gnu-objdump, avbtool LineageOS master (verify_image/info_image/extract_vbmeta), openssl 3.0.2 asn1parse/x509, cryptography RSA modulus conversion, manual salt+hash recompute, lz4 manifest audit via BL_tar_filelist.txt + sboot L001 cross-check"
+}

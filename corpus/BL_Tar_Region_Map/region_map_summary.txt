@@ -1,0 +1,20 @@
+L002 - Region map (BL components = memory regions)
+BL tar contains 12 images, each is a loadable region via ldfw/EL3:
+ - sboot.bin               8388608 bytes (8.00 MB)
+ - ldfw.img                8388608 bytes (8.00 MB)
+ - tzar.img                5767952 bytes (5.50 MB)
+ - tzsw.img                2097152 bytes (2.00 MB)
+ - fld.bin                 4194304 bytes (4.00 MB)
+ - harx.bin                3145728 bytes (3.00 MB)
+ - dtp.bin                 2097152 bytes (2.00 MB)
+ - uh.bin                   294312 bytes (0.28 MB)
+ - keystorage.bin           524288 bytes (0.50 MB)
+ - vbmeta.img                10128 bytes (0.01 MB)
+ - ssp.img                  770048 bytes (0.73 MB)
+ - up_param.bin            3062544 bytes (2.92 MB)
+
+up_param.bin is a tar of param images (logo, download mode) - not boot regions but display params.
+dtp.bin starts with PLUG-IN-SIP magic + AArch64 stub (possible TrustZone plugin).
+Region loading order seen in sboot strings: BL2 -> LDFW -> TZSW -> TZAR -> Keystorage -> VBMeta -> UH
+
+For partition map (GPT/PIT), see AP/CSC tar but not needed for bootloader proper; BL regions above ARE the map.

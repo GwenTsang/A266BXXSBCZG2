@@ -1,0 +1,398 @@
+# Slice /workspaces/a266b-re-lab/corpus/BL_Tar_Region_Map/fld.bin 0x2A00-0x5000 vma 0x2a00 size 9728
+# Command: aarch64-linux-gnu-objdump -b binary -m aarch64 -D --adjust-vma 0x2a00 slice.bin
+
+
+/tmp/slice.bin:     file format binary
+
+
+Disassembly of section .data:
+
+0000000000002a00 <.data>:
+	...
+    36c8:	88350100 	stxp	w21, w0, w0, [x8]
+    36cc:	22092311 	.inst	0x22092311 ; undefined
+    36d0:	00000005 	udf	#5
+    36d4:	49534c53 	.inst	0x49534c53 ; undefined
+    36d8:	6a509a1e 	.inst	0x6a509a1e ; undefined
+    36dc:	00000000 	udf	#0
+    36e0:	0000000b 	udf	#11
+    36e4:	00000004 	udf	#4
+	...
+    3740:	b727d068 	tbnz	x8, #36, 0x314c
+    3744:	447525ab 	.inst	0x447525ab ; undefined
+    3748:	293e55eb 	stp	w11, w21, [x15, #-16]
+    374c:	f7951bf4 	.inst	0xf7951bf4 ; undefined
+    3750:	99ace08d 	.inst	0x99ace08d ; undefined
+    3754:	f7e370b6 	.inst	0xf7e370b6 ; undefined
+    3758:	08259a33 	.inst	0x08259a33 ; undefined
+    375c:	0858619a 	ldxrb	w26, [x12]
+    3760:	331f7003 	bfi	w3, w0, #1, #29
+    3764:	964630cd 	bl	0xfffffffff918fa98
+    3768:	665674f7 	.inst	0x665674f7 ; undefined
+    376c:	1b8d1090 	.inst	0x1b8d1090 ; undefined
+	...
+    3784:	f0bf6bcf 	adrp	x15, 0xffffffff7ed7e000
+    3788:	8c953c15 	.inst	0x8c953c15 ; undefined
+    378c:	76d2fb09 	.inst	0x76d2fb09 ; undefined
+    3790:	bf9db65a 	.inst	0xbf9db65a ; undefined
+    3794:	01be826e 	.inst	0x01be826e ; undefined
+    3798:	4054004c 	.inst	0x4054004c ; undefined
+    379c:	cee9ac8e 	.inst	0xcee9ac8e ; undefined
+    37a0:	5bad922b 	.inst	0x5bad922b ; undefined
+    37a4:	d7446cd7 	.inst	0xd7446cd7 ; undefined
+    37a8:	827777e4 	.inst	0x827777e4 ; undefined
+    37ac:	835ca4ec 	.inst	0x835ca4ec ; undefined
+    37b0:	950ee247 	bl	0x43bc0cc
+	...
+    394c:	b541b4a3 	cbnz	x3, 0x86fe0
+    3950:	9fa6abbf 	.inst	0x9fa6abbf ; undefined
+    3954:	b9057a53 	str	w19, [x18, #1400]
+    3958:	4dec7054 	ld4	{v20.h-v23.h}[6], [x2], x12
+    395c:	851d12b0 	.inst	0x851d12b0 ; undefined
+    3960:	912530e0 	add	x0, x7, #0x94c
+    3964:	f220d4c3 	ands	x3, x6, #0x3f3f3f3f3f3f3f3f
+    3968:	bbc95889 	.inst	0xbbc95889 ; undefined
+    396c:	ec215985 	.inst	0xec215985 ; undefined
+    3970:	6b2bcf59 	subs	w25, w26, w11, sxtw #3
+    3974:	38076ddf 	strb	wzr, [x14, #118]!
+    3978:	e7ec2d96 	.inst	0xe7ec2d96 ; undefined
+	...
+    3990:	4e942268 	.inst	0x4e942268 ; undefined
+    3994:	86af1129 	.inst	0x86af1129 ; undefined
+    3998:	0203fee9 	.inst	0x0203fee9 ; undefined
+    399c:	f2ec7ba6 	movk	x6, #0x63dd, lsl #48
+    39a0:	1f03d903 	fmsub	s3, s8, s3, s22
+    39a4:	3bd3e0f0 	.inst	0x3bd3e0f0 ; undefined
+    39a8:	b749ab6a 	tbnz	x10, #41, 0x6f14
+    39ac:	df1e9342 	.inst	0xdf1e9342 ; undefined
+    39b0:	eba4a7cc 	.inst	0xeba4a7cc ; undefined
+    39b4:	16e080f7 	b	0xfffffffffb823d90
+    39b8:	c880bb5c 	stlr	x28, [x26]
+    39bc:	3cb307ea 	.inst	0x3cb307ea ; undefined
+	...
+    3bc4:	00000206 	udf	#518
+	...
+    3be4:	9b752777 	.inst	0x9b752777 ; undefined
+    3be8:	25a10304 	whilege	p4.s, w24, w1
+    3bec:	37cd1c30 	tbnz	w16, #25, 0xffffffffffffdf70
+    3bf0:	6dbe8a56 	stp	d22, d2, [x18, #-24]!
+    3bf4:	6c87ab4f 	stp	d15, d10, [x26], #120
+    3bf8:	7ce6d302 	.inst	0x7ce6d302 ; undefined
+    3bfc:	f7229feb 	.inst	0xf7229feb ; undefined
+    3c00:	3ff3d3a6 	.inst	0x3ff3d3a6 ; undefined
+    3c04:	d3e2e790 	.inst	0xd3e2e790 ; undefined
+    3c08:	342717be 	cbz	w30, 0x51efc
+    3c0c:	fa0412d3 	.inst	0xfa0412d3 ; undefined
+    3c10:	55524b96 	.inst	0x55524b96 ; undefined
+	...
+    3c28:	aa762514 	orn	x20, x8, x22, lsr #9
+    3c2c:	b2dc933b 	.inst	0xb2dc933b ; undefined
+    3c30:	50c57f81 	adr	x1, 0xfffffffffff8ec22
+    3c34:	c16cccdb 	.inst	0xc16cccdb ; undefined
+    3c38:	7940d3cc 	ldrh	w12, [x30, #104]
+    3c3c:	572e5e43 	.inst	0x572e5e43 ; undefined
+    3c40:	54e41417 	bc.vc	0xfffffffffffcbec0
+    3c44:	3a20b17d 	.inst	0x3a20b17d ; undefined
+    3c48:	e7f14d91 	.inst	0xe7f14d91 ; undefined
+    3c4c:	9588fd30 	bl	0x624310c
+    3c50:	a85f4215 	ldnp	x21, x16, [x16, #496]
+    3c54:	0cc0c8f8 	.inst	0x0cc0c8f8 ; undefined
+	...
+    3ddc:	19f6678f 	.inst	0x19f6678f ; undefined
+    3de0:	0972e330 	.inst	0x0972e330 ; undefined
+    3de4:	ec1912d3 	.inst	0xec1912d3 ; undefined
+    3de8:	98a3e67a 	ldrsw	x26, 0xfffffffffff4bab4
+    3dec:	cddd632e 	.inst	0xcddd632e ; undefined
+    3df0:	c69a4380 	.inst	0xc69a4380 ; undefined
+    3df4:	d8d1bd5e 	prfm	#0x1e, 0xfffffffffffa759c
+    3df8:	1bd5f0a6 	.inst	0x1bd5f0a6 ; undefined
+    3dfc:	00000088 	udf	#136
+	...
+    3e14:	1a2041eb 	.inst	0x1a2041eb ; undefined
+    3e18:	02af2179 	.inst	0x02af2179 ; undefined
+    3e1c:	76b02961 	.inst	0x76b02961 ; undefined
+    3e20:	3dc5c000 	ldr	q0, [x0, #5888]
+    3e24:	0b42765f 	add	wzr, w18, w2, lsr #29
+    3e28:	e93a7788 	.inst	0xe93a7788 ; undefined
+    3e2c:	dd300fe2 	.inst	0xdd300fe2 ; undefined
+    3e30:	be784967 	.inst	0xbe784967 ; undefined
+    3e34:	bf8c7222 	.inst	0xbf8c7222 ; undefined
+    3e38:	a3bd1530 	.inst	0xa3bd1530 ; undefined
+    3e3c:	573d5e62 	.inst	0x573d5e62 ; undefined
+    3e40:	e9ecd1ba 	.inst	0xe9ecd1ba ; undefined
+	...
+    3e58:	15da410c 	b	0x7694288
+    3e5c:	8c329af2 	.inst	0x8c329af2 ; undefined
+    3e60:	29930867 	stp	w7, w2, [x3, #152]!
+    3e64:	d3cdedf2 	.inst	0xd3cdedf2 ; undefined
+    3e68:	d2e8db71 	mov	x17, #0x46db000000000000    	// #5105674602554589184
+    3e6c:	03e104d2 	.inst	0x03e104d2 ; undefined
+    3e70:	c1cc1b17 	.inst	0xc1cc1b17 ; undefined
+    3e74:	e03e8dce 	st1b	{za0v.b[w12, 14]}, p3, [x14, x30]
+    3e78:	e43ccfe8 	.inst	0xe43ccfe8 ; undefined
+    3e7c:	3e684d91 	.inst	0x3e684d91 ; undefined
+    3e80:	75f7fbf3 	.inst	0x75f7fbf3 ; undefined
+    3e84:	ebd591a4 	.inst	0xebd591a4 ; undefined
+    3e88:	84c38ac2 	ld1rsw	{z2.d}, p2/z, [x22, #12]
+    3e8c:	c31485c2 	.inst	0xc31485c2 ; undefined
+    3e90:	c38ec291 	.inst	0xc38ec291 ; undefined
+    3e94:	5dbec287 	.inst	0x5dbec287 ; undefined
+    3e98:	10a9c310 	adr	x16, 0xfffffffffff576f8
+    3e9c:	c36e90c3 	.inst	0xc36e90c3 ; undefined
+    3ea0:	37274f97 	tbnz	w23, #4, 0x2890
+    3ea4:	9ec3a9c3 	ucvtf	h3, x14, #22
+    3ea8:	84c3a1c2 	ld1rh	{z2.h}, p0/z, [x14, #6]
+    3eac:	0141bdc2 	.inst	0x0141bdc2 ; undefined
+    3eb0:	bec29fc2 	.inst	0xbec29fc2 ; undefined
+    3eb4:	aac3a9c2 	orr	x2, x14, x3, ror #42
+    3eb8:	10a7c237 	adr	x23, 0xfffffffffff536fc
+    3ebc:	c32a3252 	.inst	0xc32a3252 ; undefined
+    3ec0:	c3a5c2aa 	.inst	0xc3a5c2aa ; undefined
+    3ec4:	c32d74a4 	.inst	0xc32d74a4 ; undefined
+    3ec8:	272570a1 	.inst	0x272570a1 ; undefined
+    3ecc:	20b0c252 	.inst	0x20b0c252 ; undefined
+    3ed0:	c36082c3 	.inst	0xc36082c3 ; undefined
+    3ed4:	1f6f75a4 	fnmadd	d4, d13, d15, d29
+    3ed8:	b7c387c3 	tbnz	x3, #56, 0xafd0
+    3edc:	7448a4c3 	.inst	0x7448a4c3 ; undefined
+    3ee0:	95c22510 	bl	0x708d320
+    3ee4:	c200acc2 	.inst	0xc200acc2 ; undefined
+    3ee8:	6ba8c2b4 	.inst	0x6ba8c2b4 ; undefined
+    3eec:	91c3557a 	.inst	0x91c3557a ; undefined
+    3ef0:	bec24045 	.inst	0xbec24045 ; undefined
+    3ef4:	75b7c316 	.inst	0x75b7c316 ; undefined
+    3ef8:	b2c3a7c2 	.inst	0xb2c3a7c2 ; undefined
+    3efc:	a4c38ec2 	.inst	0xa4c38ec2 ; undefined
+    3f00:	98c3aec3 	ldrsw	x3, 0xfffffffffff8b4d8
+    3f04:	c38cc336 	.inst	0xc38cc336 ; undefined
+    3f08:	c381c3a3 	.inst	0xc381c3a3 ; undefined
+    3f0c:	c3acc38f 	.inst	0xc3acc38f ; undefined
+    3f10:	127a6c96 	.inst	0x127a6c96 ; undefined
+    3f14:	84c3bec3 	ld1rh	{z3.h}, p7/z, [x22, #6]
+    3f18:	b2c21b2a 	.inst	0xb2c21b2a ; undefined
+    3f1c:	c33f9fc3 	.inst	0xc33f9fc3 ; undefined
+    3f20:	530670ae 	ubfx	w14, w5, #6, #23
+    3f24:	c397c34b 	.inst	0xc397c34b ; undefined
+    3f28:	23bcc3b3 	.inst	0x23bcc3b3 ; undefined
+    3f2c:	c3372f52 	.inst	0xc3372f52 ; undefined
+    3f30:	72281880 	ands	w0, w4, #0x7f000000
+    3f34:	c35d6f3f 	.inst	0xc35d6f3f ; undefined
+    3f38:	c30f3789 	.inst	0xc30f3789 ; undefined
+    3f3c:	8cc25a85 	.inst	0x8cc25a85 ; undefined
+    3f40:	a1c282c2 	usmopa	za2.d, p0/m, p4/m, z22.h, z2.h
+    3f44:	c2a6c37a 	.inst	0xc2a6c37a ; undefined
+    3f48:	c2aac385 	.inst	0xc2aac385 ; undefined
+    3f4c:	c2abc399 	.inst	0xc2abc399 ; undefined
+    3f50:	689dc298 	stgp	x24, x16, [x20], #944
+    3f54:	c293c347 	.inst	0xc293c347 ; undefined
+    3f58:	47614a95 	.inst	0x47614a95 ; undefined
+    3f5c:	a8c388c2 	ldp	x2, x2, [x6], #56
+    3f60:	c296c271 	.inst	0xc296c271 ; undefined
+    3f64:	22a1c283 	.inst	0x22a1c283 ; undefined
+    3f68:	4c1e5a2a 	.inst	0x4c1e5a2a ; undefined
+    3f6c:	c3bec30b 	.inst	0xc3bec30b ; undefined
+    3f70:	6d9ec2a0 	stp	d0, d16, [x21, #488]!
+    3f74:	c352a5c2 	.inst	0xc352a5c2 ; undefined
+    3f78:	b7c258ba 	tbnz	x26, #56, 0x8a8c
+    3f7c:	c216341e 	.inst	0xc216341e ; undefined
+    3f80:	c2b3c28a 	.inst	0xc2b3c28a ; undefined
+    3f84:	c294c3a5 	.inst	0xc294c3a5 ; undefined
+    3f88:	c3bdc2a9 	.inst	0xc3bdc2a9 ; undefined
+    3f8c:	c20c35a7 	.inst	0xc20c35a7 ; undefined
+    3f90:	c296c38f 	.inst	0xc296c38f ; undefined
+    3f94:	c3bbc2ac 	.inst	0xc3bbc2ac ; undefined
+    3f98:	09b4c28f 	.inst	0x09b4c28f ; undefined
+    3f9c:	87c295c2 	.inst	0x87c295c2 ; undefined
+    3fa0:	c23c5918 	.inst	0xc23c5918 ; undefined
+    3fa4:	08b4c38c 	.inst	0x08b4c38c ; undefined
+    3fa8:	c263a4c2 	.inst	0xc263a4c2 ; undefined
+    3fac:	83c22ba0 	.inst	0x83c22ba0 ; undefined
+    3fb0:	9ac293c2 	.inst	0x9ac293c2 ; undefined
+    3fb4:	c31ca9c3 	.inst	0xc31ca9c3 ; undefined
+    3fb8:	81c23d98 	.inst	0x81c23d98 ; undefined
+    3fbc:	86c3b2c2 	.inst	0x86c3b2c2 ; undefined
+    3fc0:	8bc3a7c3 	.inst	0x8bc3a7c3 ; undefined
+    3fc4:	c24284c3 	.inst	0xc24284c3 ; undefined
+    3fc8:	c2a8c3bc 	.inst	0xc2a8c3bc ; undefined
+    3fcc:	b8c265a3 	.inst	0xb8c265a3 ; undefined
+    3fd0:	c397c21b 	.inst	0xc397c21b ; undefined
+    3fd4:	c34f04b3 	.inst	0xc34f04b3 ; undefined
+    3fd8:	bcc200b6 	.inst	0xbcc200b6 ; undefined
+    3fdc:	9dc284c3 	.inst	0x9dc284c3 ; undefined
+    3fe0:	93c27134 	extr	x20, x9, x2, #28
+    3fe4:	c3bfc20e 	.inst	0xc3bfc20e ; undefined
+    3fe8:	c22730a4 	.inst	0xc22730a4 ; undefined
+    3fec:	1b2b79a3 	.inst	0x1b2b79a3 ; undefined
+    3ff0:	74aec231 	.inst	0x74aec231 ; undefined
+    3ff4:	c3b6c370 	.inst	0xc3b6c370 ; undefined
+    3ff8:	c272168d 	.inst	0xc272168d ; undefined
+    3ffc:	5451648f 	b.nv	0xa6c8c
+    4000:	30545645 	adr	x5, 0xacac9
+    4004:	4d530a30 	.inst	0x4d530a30 ; undefined
+    4008:	3632412d 	tbz	w13, #6, 0x882c
+    400c:	00004236 	udf	#16950
+	...
+    401c:	00004020 	udf	#16416
+    4020:	6e676953 	.inst	0x6e676953 ; undefined
+    4024:	65567265 	fcmeq	p5.h, p4/z, z19.h, z22.h
+    4028:	00333072 	.inst	0x00333072 ; NYI
+    402c:	00000000 	udf	#0
+    4030:	39313131 	strb	w17, [x9, #3148]
+    4034:	31343238 	adds	w24, w17, #0xd0c
+    4038:	00005237 	udf	#21047
+    403c:	00000000 	udf	#0
+    4040:	36363241 	tbz	w1, #6, 0x688
+    4044:	53585842 	.inst	0x53585842 ; undefined
+    4048:	475a4342 	.inst	0x475a4342 ; undefined
+    404c:	00000032 	udf	#50
+	...
+    4060:	36323032 	tbz	w18, #6, 0x8664
+    4064:	30313730 	adr	x16, 0x66749
+    4068:	33303631 	.inst	0x33303631 ; undefined
+    406c:	00003134 	udf	#12596
+    4070:	412d4d53 	.inst	0x412d4d53 ; undefined
+    4074:	42363632 	.inst	0x42363632 ; undefined
+    4078:	5255455f 	.inst	0x5255455f ; undefined
+    407c:	5f58585f 	.inst	0x5f58585f ; undefined
+    4080:	59454b45 	.inst	0x59454b45 ; undefined
+    4084:	00000038 	udf	#56
+	...
+    4090:	58505253 	ldr	x19, 0xa4ad8
+    4094:	4134314b 	.inst	0x4134314b ; undefined
+    4098:	00313130 	.inst	0x00313130 ; NYI
+    409c:	00000000 	udf	#0
+    40a0:	58505253 	ldr	x19, 0xa4ae8
+    40a4:	4134314b 	.inst	0x4134314b ; undefined
+    40a8:	00313130 	.inst	0x00313130 ; NYI
+    40ac:	00000000 	udf	#0
+    40b0:	00727375 	.inst	0x00727375 ; undefined
+    40b4:	00707266 	.inst	0x00707266 ; undefined
+    40b8:	006b726d 	.inst	0x006b726d ; undefined
+    40bc:	2e646c66 	umin	v6.4h, v3.4h, v4.4h
+    40c0:	006e6962 	.inst	0x006e6962 ; undefined
+	...
+    4120:	0000000b 	udf	#11
+    4124:	00000004 	udf	#4
+    4128:	00000001 	udf	#1
+    412c:	43a1f583 	.inst	0x43a1f583 ; undefined
+	...
+    4144:	ccedc729 	.inst	0xccedc729 ; undefined
+    4148:	b0ed8fe0 	adrp	x0, 0xffffffffdb201000
+    414c:	f645e139 	.inst	0xf645e139 ; undefined
+    4150:	50db49f2 	adr	x18, 0xfffffffffffbaa8e
+    4154:	bc2d1899 	.inst	0xbc2d1899 ; undefined
+    4158:	0838b9ee 	.inst	0x0838b9ee ; undefined
+    415c:	d51935c1 	msr	s3_1_c3_c5_6, x1
+    4160:	52390d51 	eor	w17, w10, #0x780
+    4164:	51b9d99f 	.inst	0x51b9d99f ; undefined
+    4168:	bda5f003 	.inst	0xbda5f003 ; undefined
+    416c:	afc64779 	.inst	0xafc64779 ; undefined
+    4170:	67aba9d1 	.inst	0x67aba9d1 ; undefined
+	...
+    4188:	34aacb7c 	cbz	w28, 0xfffffffffff59af4
+    418c:	f7c91360 	.inst	0xf7c91360 ; undefined
+    4190:	be8b5e20 	.inst	0xbe8b5e20 ; undefined
+    4194:	7bc68b61 	.inst	0x7bc68b61 ; undefined
+    4198:	ce271a78 	bcax	v24.16b, v19.16b, v7.16b, v6.16b
+    419c:	0c9179a9 	st1	{v9.2s}, [x13], x17
+    41a0:	634ba103 	.inst	0x634ba103 ; undefined
+    41a4:	7ec0d774 	.inst	0x7ec0d774 ; undefined
+    41a8:	cc586123 	.inst	0xcc586123 ; undefined
+    41ac:	7ac2f2bc 	.inst	0x7ac2f2bc ; undefined
+    41b0:	d04bff1d 	adrp	x29, 0x97fe6000
+    41b4:	b6409ad4 	tbz	x20, #40, 0x550c
+    41b8:	5c0aa6c3 	ldr	d3, 0x19690
+    41bc:	c240afc2 	.inst	0xc240afc2 ; undefined
+    41c0:	c29fc3a9 	.inst	0xc29fc3a9 ; undefined
+    41c4:	637952b7 	.inst	0x637952b7 ; undefined
+    41c8:	c2a2c332 	.inst	0xc2a2c332 ; undefined
+    41cc:	1b86c38e 	.inst	0x1b86c38e ; undefined
+    41d0:	5f98c34b 	sqdmulh	s11, s26, v24.s[0]
+    41d4:	771cbcc2 	.inst	0x771cbcc2 ; undefined
+    41d8:	c2aac34b 	.inst	0xc2aac34b ; undefined
+    41dc:	c23c0491 	.inst	0xc23c0491 ; undefined
+    41e0:	c3711c95 	.inst	0xc3711c95 ; undefined
+    41e4:	4b90c3ba 	.inst	0x4b90c3ba ; undefined
+    41e8:	4083c37f 	.inst	0x4083c37f ; undefined
+    41ec:	85c29ec3 	ld1rsb	{z3.d}, p7/z, [x22, #2]
+    41f0:	9ac39bc3 	.inst	0x9ac39bc3 ; undefined
+    41f4:	c3bac25b 	.inst	0xc3bac25b ; undefined
+    41f8:	c3afc3a7 	.inst	0xc3afc3a7 ; undefined
+    41fc:	59b0c2b9 	.inst	0x59b0c2b9 ; undefined
+    4200:	c3bbc26b 	.inst	0xc3bbc26b ; undefined
+    4204:	5ca1c2a9 	ldr	d9, 0xfffffffffff47a58
+    4208:	9bc2191f 	umulh	xzr, x8, x2
+    420c:	c2b2c20c 	.inst	0xc2b2c20c ; undefined
+    4210:	7b2b57a5 	.inst	0x7b2b57a5 ; undefined
+    4214:	acc35b46 	ldp	q6, q22, [x26], #96
+    4218:	0578a8c3 	.inst	0x0578a8c3 ; undefined
+    421c:	c2a9c32a 	.inst	0xc2a9c32a ; undefined
+    4220:	769cc3b3 	.inst	0x769cc3b3 ; undefined
+    4224:	82c22d05 	.inst	0x82c22d05 ; undefined
+    4228:	c26693c2 	.inst	0xc26693c2 ; undefined
+    422c:	a0c36684 	smopa	za4.d, p1/m, p3/m, z20.h, z3.h
+    4230:	aec385c3 	.inst	0xaec385c3 ; undefined
+    4234:	9cc35847 	ldr	q7, 0xfffffffffff8ad3c
+    4238:	c26e8ec2 	.inst	0xc26e8ec2 ; undefined
+    423c:	4d6169be 	.inst	0x4d6169be ; undefined
+    4240:	1822bbc3 	ldr	w3, 0x499b8
+    4244:	82c2477e 	.inst	0x82c2477e ; undefined
+    4248:	b6c2a6c2 	tbz	x2, #56, 0x9720
+    424c:	90c2afc2 	adrp	x2, 0xffffffff855fc000
+    4250:	c30a5107 	.inst	0xc30a5107 ; undefined
+    4254:	c3b2c3a9 	.inst	0xc3b2c3a9 ; undefined
+    4258:	2aafc394 	.inst	0x2aafc394 ; undefined
+    425c:	7cb9c27d 	.inst	0x7cb9c27d ; undefined
+    4260:	94c390c2 	bl	0x30e8568
+    4264:	c28fc231 	.inst	0xc28fc231 ; undefined
+    4268:	779dc299 	.inst	0x779dc299 ; undefined
+    426c:	97c20a79 	bl	0xffffffffff086c50
+    4270:	504f82c2 	adr	x2, 0xa32ca
+    4274:	c36d8fc2 	.inst	0xc36d8fc2 ; undefined
+    4278:	a5c34982 	ld1sb	{z2.h}, p2/z, [x12, x3]
+    427c:	a2c2b4c2 	.inst	0xa2c2b4c2 ; undefined
+    4280:	c2aec36f 	.inst	0xc2aec36f ; undefined
+    4284:	c392c29a 	.inst	0xc392c29a ; undefined
+    4288:	69030e9e 	stgp	x30, x3, [x20, #96]
+    428c:	80c3a1c2 	fmopa	za2.d, p0/m, p5/m, z14.d, z3.d
+    4290:	c2033274 	.inst	0xc2033274 ; undefined
+    4294:	c3bfc29e 	.inst	0xc3bfc29e ; undefined
+    4298:	b2c32290 	.inst	0xb2c32290 ; undefined
+    429c:	a0c38fc3 	smopa	za3.d, p3/m, p4/m, z30.h, z3.h
+    42a0:	0a5d84c3 	.inst	0x0a5d84c3 ; undefined
+    42a4:	3cb8c25e 	.inst	0x3cb8c25e ; undefined
+    42a8:	82c388c2 	.inst	0x82c388c2 ; undefined
+    42ac:	c2a5c371 	.inst	0xc2a5c371 ; undefined
+    42b0:	c25805b8 	.inst	0xc25805b8 ; undefined
+    42b4:	3c024ab8 	.inst	0x3c024ab8 ; undefined
+    42b8:	c21295c3 	.inst	0xc21295c3 ; undefined
+    42bc:	5bbec381 	.inst	0x5bbec381 ; undefined
+    42c0:	0cb7c324 	.inst	0x0cb7c324 ; undefined
+    42c4:	09524f3f 	.inst	0x09524f3f ; undefined
+    42c8:	a2c3bdc2 	.inst	0xa2c3bdc2 ; undefined
+    42cc:	90c38cc2 	adrp	x2, 0xffffffff8719c000
+    42d0:	a7c37d78 	.inst	0xa7c37d78 ; undefined
+    42d4:	0a569fc2 	.inst	0x0a569fc2 ; undefined
+    42d8:	c36c85c3 	.inst	0xc36c85c3 ; undefined
+    42dc:	c2b7c28a 	.inst	0xc2b7c28a ; undefined
+    42e0:	9cc21dab 	ldr	q11, 0xfffffffffff88694
+    42e4:	0c0497c3 	.inst	0x0c0497c3 ; undefined
+    42e8:	97c3adc2 	bl	0xffffffffff0ef9f0
+    42ec:	4c1f8dc2 	.inst	0x4c1f8dc2 ; undefined
+    42f0:	7e8fc21c 	.inst	0x7e8fc21c ; undefined
+    42f4:	afc24222 	.inst	0xafc24222 ; undefined
+    42f8:	82c394c2 	.inst	0x82c394c2 ; undefined
+    42fc:	460497c2 	.inst	0x460497c2 ; undefined
+    4300:	8fc29dc3 	.inst	0x8fc29dc3 ; undefined
+    4304:	c2a1c25c 	.inst	0xc2a1c25c ; undefined
+    4308:	0e9fc2bd 	.inst	0x0e9fc2bd ; undefined
+    430c:	c26ea9c3 	.inst	0xc26ea9c3 ; undefined
+    4310:	b5c255b5 	cbnz	x21, 0xfffffffffff88dc4
+    4314:	3a24486a 	.inst	0x3a24486a ; undefined
+    4318:	91c20a72 	.inst	0x91c20a72 ; undefined
+    431c:	3a14aac3 	.inst	0x3a14aac3 ; undefined
+    4320:	1a24b9c2 	.inst	0x1a24b9c2 ; undefined
+    4324:	b7c398c2 	tbnz	x2, #56, 0xb63c
+    4328:	83c27c1a 	.inst	0x83c27c1a ; undefined
+    432c:	9ac283c3 	.inst	0x9ac283c3 ; undefined
+	...

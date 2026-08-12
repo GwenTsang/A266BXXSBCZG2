@@ -1,0 +1,70 @@
+# Slice /workspaces/a266b-re-lab/corpus/L002_region_map/fld.bin 0x0-0x100 vma 0x0 size 256
+# Command: aarch64-linux-gnu-objdump -b binary -m aarch64 -D --adjust-vma 0x0 slice.bin
+
+
+/tmp/slice.bin:     file format binary
+
+
+Disassembly of section .data:
+
+0000000000000000 <.data>:
+   0:	00000020 	udf	#32
+   4:	390b91e2 	strb	w2, [x15, #740]
+	...
+  10:	14000006 	b	0x28
+  14:	14000000 	b	0x14
+	...
+  28:	58000514 	ldr	x20, 0xc8
+  2c:	b9400294 	ldr	w20, [x20]
+  30:	d2800035 	mov	x21, #0x1                   	// #1
+  34:	6b15029f 	cmp	w20, w21
+  38:	54000121 	b.ne	0x5c  // b.any
+  3c:	580004b5 	ldr	x21, 0xd0
+  40:	b94002b5 	ldr	w21, [x21]
+  44:	924006b5 	and	x21, x21, #0x3
+  48:	f10002bf 	cmp	x21, #0x0
+  4c:	540001e1 	b.ne	0x88  // b.any
+  50:	58000454 	ldr	x20, 0xd8
+  54:	b900029f 	str	wzr, [x20]
+  58:	1400000c 	b	0x88
+  5c:	58000420 	ldr	x0, 0xe0
+  60:	58000441 	ldr	x1, 0xe8
+  64:	58000463 	ldr	x3, 0xf0
+  68:	58000481 	ldr	x1, 0xf8
+  6c:	d2800002 	mov	x2, #0x0                   	// #0
+  70:	eb01007f 	cmp	x3, x1
+  74:	54000060 	b.eq	0x80  // b.none
+  78:	b8004462 	str	w2, [x3], #4
+  7c:	17fffffd 	b	0x70
+  80:	14000464 	b	0x1210
+  84:	14000000 	b	0x84
+  88:	580003c4 	ldr	x4, 0x100
+  8c:	b9400084 	ldr	w4, [x4]
+  90:	180003c5 	ldr	w5, 0x108
+  94:	0b050084 	add	w4, w4, w5
+  98:	d61f0080 	br	x4
+  9c:	14000000 	b	0x9c
+  a0:	18000360 	ldr	w0, 0x10c
+  a4:	18000361 	ldr	w1, 0x110
+  a8:	52800022 	mov	w2, #0x1                   	// #1
+  ac:	52800003 	mov	w3, #0x0                   	// #0
+  b0:	b9000002 	str	w2, [x0]
+  b4:	b9000022 	str	w2, [x1]
+  b8:	b9000023 	str	w3, [x1]
+  bc:	b9000022 	str	w2, [x1]
+  c0:	14000000 	b	0xc0
+  c4:	00000000 	udf	#0
+  c8:	11860990 	.inst	0x11860990 ; undefined
+  cc:	00000000 	udf	#0
+  d0:	12821500 	mov	w0, #0xffffef57            	// #-4265
+  d4:	00000000 	udf	#0
+  d8:	1296f000 	mov	w0, #0xffff487f            	// #-46977
+  dc:	00000000 	udf	#0
+  e0:	0202480c 	.inst	0x0202480c ; undefined
+  e4:	00000000 	udf	#0
+  e8:	02024810 	.inst	0x02024810 ; undefined
+  ec:	00000000 	udf	#0
+  f0:	02024834 	.inst	0x02024834 ; undefined
+  f4:	00000000 	udf	#0
+  f8:	02024834 	.inst	0x02024834 ; undefined
+  fc:	00000000 	udf	#0

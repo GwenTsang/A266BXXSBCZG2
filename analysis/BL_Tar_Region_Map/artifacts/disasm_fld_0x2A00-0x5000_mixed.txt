@@ -1,4 +1,4 @@
-# Slice /workspaces/a266b-re-lab/corpus/L002_region_map/fld.bin 0x2A00-0x5000 vma 0x2a00 size 9728
+# Slice /workspaces/a266b-re-lab/corpus/BL_Tar_Region_Map/fld.bin 0x2A00-0x5000 vma 0x2a00 size 9728
 # Command: aarch64-linux-gnu-objdump -b binary -m aarch64 -D --adjust-vma 0x2a00 slice.bin
 
 

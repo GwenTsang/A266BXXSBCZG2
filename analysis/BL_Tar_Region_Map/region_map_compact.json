@@ -1,6 +1,6 @@
 {
   "task": "L002 \u2013 region map",
-  "corpus_path": "/workspaces/a266b-re-lab/corpus/L002_region_map",
+  "corpus_path": "/workspaces/a266b-re-lab/corpus/BL_Tar_Region_Map",
   "generated_by": "generate_region_map.py (python entropy 1024blk, tarfile, hexdump, binwalk, strings)",
   "method": "header magic scan + tarfile parse + AArch64 disasm heuristic + strings + sliding entropy (256/1024/4096) + 512blk non-zero segmentation + zero-run detection",
   "block_sizes_used": [

@@ -4,12 +4,12 @@ Déposez ici notebooks / scripts Ghidra headless / rizin.
 
 Exemple:
 - `L001_header_entry_stub/` -> headers BL (sboot s5e8835 EL3, 8M) – seul EL3 + ELF side-cars, voir revue ci-dessous
-- `L002_region_map/` -> region map L002 (dtp.bin PLUG-IN-SIP, fld.bin SLSI+AVB, up_param.tar JPEGs) – 3 fichiers, 8+8+60 régions, entropy, AVB, disasm A64, certs
+- `BL_Tar_Region_Map/` -> region map L002 (dtp.bin PLUG-IN-SIP, fld.bin SLSI+AVB, up_param.tar JPEGs) – 3 fichiers, 8+8+60 régions, entropy, AVB, disasm A64, certs
 
-## L002_region_map (2026-08-12)
+## BL_Tar_Region_Map (2026-08-12)
 
-**Corpus:** `corpus/L002_region_map` (3 primaires: dtp 2M, fld 4M, up_param 2.92M tar; 4/12 BL manifest, 8 missing lz4)
-**Outputs:** `analysis/L002_region_map/REPORT.md` (40K, 551L) + `region_map.json` (54K, 99 régions) + `region_map_compact.json` (27K)
+**Corpus:** `corpus/BL_Tar_Region_Map` (3 primaires: dtp 2M, fld 4M, up_param 2.92M tar; 4/12 BL manifest, 8 missing lz4)
+**Outputs:** `analysis/BL_Tar_Region_Map/REPORT.md` (40K, 551L) + `region_map.json` (54K, 99 régions) + `region_map_compact.json` (27K)
 **Méthode:** header magic + tar parse + `binwalk` + `strings` + sliding entropy 256/1024/4096 + 512-block segmentation + A64 `capstone`/`objdump` + `avbtool.py` + `openssl asn1parse`
 
 **Artifacts:**
@@ -26,7 +26,7 @@ Exemple:
 
 **Pourquoi garder — 3 forces vérifiées :**
 
-1. **Seul échantillon sboot 8M (25% de couverture BL).** `corpus/L001_header_entry_stub/sboot.bin` 8 388 608 B `cef4c0d...` `Sep 2 2024 16:47:38 v2.6 s5e8835` est 1/4 images présentes (`sboot+fld+dtp+up_param`); `corpus/L002_region_map` ne contient pas sboot (`ls` négatif, `BL_tar_filelist.txt:2` 12 images vs L002=3). Perte = chaîne EL3 invérifiable. L002 §11.2 ré-importe L001 pour AVB cross-check (`e559...` shared-key).
+1. **Seul échantillon sboot 8M (25% de couverture BL).** `corpus/L001_header_entry_stub/sboot.bin` 8 388 608 B `cef4c0d...` `Sep 2 2024 16:47:38 v2.6 s5e8835` est 1/4 images présentes (`sboot+fld+dtp+up_param`); `corpus/BL_Tar_Region_Map` ne contient pas sboot (`ls` négatif, `BL_tar_filelist.txt:2` 12 images vs L002=3). Perte = chaîne EL3 invérifiable. L002 §11.2 ré-importe L001 pour AVB cross-check (`e559...` shared-key).
 2. **Détail EL3 entry stub unique.** AArch64 `0x20: ldr x0,#0x148; cbnz warm-reset; mov sp; bl #0x158; msr sctlr_el3=0x30C50830; vbar_el3=adr #0xB800; scr_el3=0x200238; mdcr_el3=0x40081008000; b #0x8b74` (`REPORT.md §4.2`, 0x144B annoté, validé `capstone` + `objdump --adjust-vma=0x20`). L002 `fld` n'a que 40 insns à `0x28` – zéro overlap. Plus `SLSI`/`SecureBoot:` strings `0x5DF4 Built` seule preuve de l'ordre `BL2→LDFW→TZSW→TZAR` cité `region_map_summary.txt:18`.
 3. **Template négatif PE + ELFs side-cars (seul demo positif `ImageBase+Entry`).** `REPORT.md §2.1/§2.4` gère `pefile.PEFormatError: DOS Header magic not found` (header_len `0x98` LE, `head` magic `0x08`), pseudo-section table (` .header 0x98 / .fdt 0xED000 / .elf0 0x2A7C78`), et 2 ELF `ET_DYN` `EM_AARCH64 183` `e_entry 0x42C4/0x21AC` `.text 0x2C04/459C & 0x1AEC/37A8` (`pyelftools`/`lief`, `file off 0x2AAF3C/0x2AF504`, `BTI 5f2403d5 ffc300d1` guard). Réutilisable vs stub 6 lignes.
 
@@ -42,9 +42,9 @@ Exemple:
 
 ## Cross-dependency L001 ↔ L002 (source sboot unique)
 
-**L001 ↔ L002 — dépendance explicite :** `L001 sboot.bin` (8M, `cef4c0d065d4911385127f6b530619c62106ce2e2a1d82beb5c9574ad7cbed6c`) ↔ `L002 fld.bin` (4M, AVB `e559e2a59748626c5f90e5ced65b6628c6a92d99` RSA4096 partagée) — `corpus/L001_header_entry_stub/sboot.bin` est la **seule source sboot** (corpus/L002_region_map n'en contient pas).
+**L001 ↔ L002 — dépendance explicite :** `L001 sboot.bin` (8M, `cef4c0d065d4911385127f6b530619c62106ce2e2a1d82beb5c9574ad7cbed6c`) ↔ `L002 fld.bin` (4M, AVB `e559e2a59748626c5f90e5ced65b6628c6a92d99` RSA4096 partagée) — `corpus/L001_header_entry_stub/sboot.bin` est la **seule source sboot** (corpus/BL_Tar_Region_Map n'en contient pas).
 
 - **Lien corpus/shared :** `corpus/shared/sboot.bin → ../L001_header_entry_stub/sboot.bin` (symlink) ou, si `.gitignore` `*.bin` bloque, voir `corpus/shared/README.md` — rend le cross-dependency explicite.
-- **L002 §11.2 dépend de L001 :** AVB cross-check `sboot`/`fld` même clé `e559…` vérifié `avbtool info_image` + `sha256(salt||sboot[0:6099760])=e984098b…` (voir `analysis/L002_region_map/REPORT.md §11.2` ou `corpus/L002_region_map/output/region_map_report.md §11.2`).
-- **Accès relatif depuis L002 :** `../../L001_header_entry_stub/sboot.bin` (depuis `corpus/L002_region_map/output/`) / `../../corpus/L001_header_entry_stub/sboot.bin` (depuis `analysis/L002_region_map/`).
-- **Vérif :** `grep -R "L001.*sboot\|L002.*fld\|corpus/shared" analysis/README.md` et `grep -n "seule source sboot\|shared/sboot" analysis/L002_region_map/REPORT.md`.
+- **L002 §11.2 dépend de L001 :** AVB cross-check `sboot`/`fld` même clé `e559…` vérifié `avbtool info_image` + `sha256(salt||sboot[0:6099760])=e984098b…` (voir `analysis/BL_Tar_Region_Map/REPORT.md §11.2` ou `corpus/BL_Tar_Region_Map/output/region_map_report.md §11.2`).
+- **Accès relatif depuis L002 :** `../../L001_header_entry_stub/sboot.bin` (depuis `corpus/BL_Tar_Region_Map/output/`) / `../../corpus/L001_header_entry_stub/sboot.bin` (depuis `analysis/BL_Tar_Region_Map/`).
+- **Vérif :** `grep -R "L001.*sboot\|L002.*fld\|corpus/shared" analysis/README.md` et `grep -n "seule source sboot\|shared/sboot" analysis/BL_Tar_Region_Map/REPORT.md`.

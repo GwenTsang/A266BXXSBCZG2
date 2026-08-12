@@ -1,4 +1,4 @@
-# /workspaces/a266b-re-lab/corpus/L002_region_map/fld.bin 0x28-0x100 vma 0x28
+# /workspaces/a266b-re-lab/corpus/BL_Tar_Region_Map/fld.bin 0x28-0x100 vma 0x28
 # 40 insns, coverage 74.1%
 
 00000028: 14050058   ldr        x20, #0xc8

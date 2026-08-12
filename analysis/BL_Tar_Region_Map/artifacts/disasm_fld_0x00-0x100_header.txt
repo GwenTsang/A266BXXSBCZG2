@@ -1,11 +1,19 @@
-# /workspaces/a266b-re-lab/corpus/L002_region_map/fld.bin 0x28-0x100 vma 0x28
+# Slice /workspaces/a266b-re-lab/corpus/BL_Tar_Region_Map/fld.bin 0x0-0x100 vma 0x0 size 256
+# Command: aarch64-linux-gnu-objdump -b binary -m aarch64 -D --adjust-vma 0x0 slice.bin
+
 
 /tmp/slice.bin:     file format binary
 
 
 Disassembly of section .data:
 
-0000000000000028 <.data>:
+0000000000000000 <.data>:
+   0:	00000020 	udf	#32
+   4:	390b91e2 	strb	w2, [x15, #740]
+	...
+  10:	14000006 	b	0x28
+  14:	14000000 	b	0x14
+	...
   28:	58000514 	ldr	x20, 0xc8
   2c:	b9400294 	ldr	w20, [x20]
   30:	d2800035 	mov	x21, #0x1                   	// #1

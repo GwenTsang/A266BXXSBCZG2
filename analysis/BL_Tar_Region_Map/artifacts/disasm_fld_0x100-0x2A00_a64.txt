@@ -1,11 +1,77 @@
-# /workspaces/a266b-re-lab/corpus/L002_region_map/fld.bin 0x200-0x2A00 vma 0x200
+# Slice /workspaces/a266b-re-lab/corpus/BL_Tar_Region_Map/fld.bin 0x100-0x2A00 vma 0x100 size 10496
+# Command: aarch64-linux-gnu-objdump -b binary -m aarch64 -D --adjust-vma 0x100 slice.bin
+
 
 /tmp/slice.bin:     file format binary
 
 
 Disassembly of section .data:
 
-0000000000000200 <.data>:
+0000000000000100 <.data>:
+     100:	02020128 	.inst	0x02020128 ; undefined
+     104:	00000000 	udf	#0
+     108:	00000010 	udf	#16
+     10c:	10850000 	adr	x0, 0xfffffffffff0a10c
+     110:	10850004 	adr	x4, 0xfffffffffff0a110
+     114:	2a010003 	orr	w3, w0, w1
+     118:	12000463 	and	w3, w3, #0x3
+     11c:	7100007f 	cmp	w3, #0x0
+     120:	540003a1 	b.ne	0x194  // b.any
+     124:	f100105f 	cmp	x2, #0x4
+     128:	54000363 	b.cc	0x194  // b.lo, b.ul, b.last
+     12c:	d1001042 	sub	x2, x2, #0x4
+     130:	b8404403 	ldr	w3, [x0], #4
+     134:	b8404424 	ldr	w4, [x1], #4
+     138:	6b04007f 	cmp	w3, w4
+     13c:	54ffff40 	b.eq	0x124  // b.none
+     140:	12001c60 	and	w0, w3, #0xff
+     144:	12001c81 	and	w1, w4, #0xff
+     148:	4b010000 	sub	w0, w0, w1
+     14c:	d3407c00 	ubfx	x0, x0, #0, #32
+     150:	f100001f 	cmp	x0, #0x0
+     154:	540001e1 	b.ne	0x190  // b.any
+     158:	12003c60 	and	w0, w3, #0xffff
+     15c:	12003c81 	and	w1, w4, #0xffff
+     160:	4b010000 	sub	w0, w0, w1
+     164:	d3407c00 	ubfx	x0, x0, #0, #32
+     168:	f100001f 	cmp	x0, #0x0
+     16c:	54000121 	b.ne	0x190  // b.any
+     170:	12005c60 	and	w0, w3, #0xffffff
+     174:	12005c81 	and	w1, w4, #0xffffff
+     178:	4b010000 	sub	w0, w0, w1
+     17c:	d3407c00 	ubfx	x0, x0, #0, #32
+     180:	f100001f 	cmp	x0, #0x0
+     184:	54000061 	b.ne	0x190  // b.any
+     188:	53187c60 	lsr	w0, w3, #24
+     18c:	4b446000 	sub	w0, w0, w4, lsr #24
+     190:	d65f03c0 	ret
+     194:	f100005f 	cmp	x2, #0x0
+     198:	54000061 	b.ne	0x1a4  // b.any
+     19c:	52800000 	mov	w0, #0x0                   	// #0
+     1a0:	d65f03c0 	ret
+     1a4:	92400043 	and	x3, x2, #0x1
+     1a8:	f100007f 	cmp	x3, #0x0
+     1ac:	54000060 	b.eq	0x1b8  // b.none
+     1b0:	91000442 	add	x2, x2, #0x1
+     1b4:	14000005 	b	0x1c8
+     1b8:	38401403 	ldrb	w3, [x0], #1
+     1bc:	38401424 	ldrb	w4, [x1], #1
+     1c0:	6b040063 	subs	w3, w3, w4
+     1c4:	54000101 	b.ne	0x1e4  // b.any
+     1c8:	38401403 	ldrb	w3, [x0], #1
+     1cc:	38401424 	ldrb	w4, [x1], #1
+     1d0:	6b040063 	subs	w3, w3, w4
+     1d4:	54000081 	b.ne	0x1e4  // b.any
+     1d8:	d1000842 	sub	x2, x2, #0x2
+     1dc:	f100005f 	cmp	x2, #0x0
+     1e0:	54fffec1 	b.ne	0x1b8  // b.any
+     1e4:	2a0303e0 	mov	w0, w3
+     1e8:	d65f03c0 	ret
+     1ec:	d10083ff 	sub	sp, sp, #0x20
+     1f0:	f9000bfe 	str	x30, [sp, #16]
+     1f4:	a90077f3 	stp	x19, x29, [sp]
+     1f8:	910023fd 	add	x29, sp, #0x8
+     1fc:	aa0003f3 	mov	x19, x0
      200:	2a0103e0 	mov	w0, w1
      204:	aa0203e1 	mov	x1, x2
      208:	12001c03 	and	w3, w0, #0xff

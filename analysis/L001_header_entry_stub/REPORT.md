@@ -41,7 +41,7 @@ python analysis/L001_header_entry_stub/analyze.py
 python -c "import pefile; pe=pefile.PE('corpus/L001_header_entry_stub/sboot.bin')"
 # → pefile.PEFormatError: 'DOS Header magic not found.'
 ```
-> **Cross-ref L002** : `corpus/L002_region_map/output/region_map_report.md §11.2` – même clé RSA4096 e559e2a59748626c5f90e5ced65b6628c6a92d99 que sboot, voir §2.5[^l002].
+> **Cross-ref L002** : `corpus/BL_Tar_Region_Map/output/region_map_report.md §11.2` – même clé RSA4096 e559e2a59748626c5f90e5ced65b6628c6a92d99 que sboot, voir §2.5[^l002].
 
 ---
 
@@ -194,8 +194,8 @@ data=open("corpus/L001_header_entry_stub/sboot.bin","rb").read()
 assert hashlib.sha256(salt+data[0:6099760]).hexdigest()=="e984098b52e8068ee1bf16d9765926118dc462a5cc44a95d78192d7c180f6604"
 ```
 **Cross-ref :** L001 sboot et L002 fld partagent RSA4096 e559e2a59748626c5f90e5ced65b6628c6a92d99 ; L001 reste autorité sboot 8M EL3 + ELF side-cars, L002 pour fld/dtp/up_param[^l002].
-Clé réutilisée : `/tmp/fld_pubkey_converted.pem` / `corpus/L002_region_map/output/fld_pubkey_converted.pem` (800 B, RSA4096)[^sboot].
-[^l002]: `corpus/L002_region_map/output/region_map_report.md §11.2`
+Clé réutilisée : `/tmp/fld_pubkey_converted.pem` / `corpus/BL_Tar_Region_Map/output/fld_pubkey_converted.pem` (800 B, RSA4096)[^sboot].
+[^l002]: `corpus/BL_Tar_Region_Map/output/region_map_report.md §11.2`
 [^sboot]: `corpus/L001_header_entry_stub/sboot.bin` (seule source sboot)
 
 ---

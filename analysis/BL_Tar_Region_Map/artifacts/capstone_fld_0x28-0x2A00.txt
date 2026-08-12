@@ -1,4 +1,4 @@
-# /workspaces/a266b-re-lab/corpus/L002_region_map/fld.bin 0x28-0x2A00 vma 0x28 size 10712
+# /workspaces/a266b-re-lab/corpus/BL_Tar_Region_Map/fld.bin 0x28-0x2A00 vma 0x28 size 10712
 # Capstone AArch64 disasm
 
 00000028: 14050058    ldr        x20, #0xc8

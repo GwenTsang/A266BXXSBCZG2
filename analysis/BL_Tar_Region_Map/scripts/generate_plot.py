@@ -10,7 +10,7 @@ def entropy(data):
     n=len(data)
     return -sum((c/n)*math.log2(c/n) for c in freq.values())
 
-corpus="/workspaces/a266b-re-lab/corpus/L002_region_map"
+corpus="/workspaces/a266b-re-lab/corpus/BL_Tar_Region_Map"
 outdir=os.path.join(corpus,"output")
 
 for fname in ["dtp.bin","fld.bin","up_param.bin"]:

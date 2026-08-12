@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 import os, math, collections, hashlib, json, tarfile, struct, re
-corpus="/workspaces/a266b-re-lab/corpus/L002_region_map"
+corpus="/workspaces/a266b-re-lab/corpus/BL_Tar_Region_Map"
 outdir=os.path.join(corpus,"output")
 os.makedirs(outdir, exist_ok=True)
 
@@ -348,7 +348,7 @@ import json
 corpus_abs=corpus
 json_data={
     "task": "L002 – region map",
-    "corpus_path": "/workspaces/a266b-re-lab/corpus/L002_region_map",
+    "corpus_path": "/workspaces/a266b-re-lab/corpus/BL_Tar_Region_Map",
     "generated_by": "generate_region_map.py (python entropy 1024blk, tarfile, hexdump, binwalk, strings)",
     "method": "header magic scan + tarfile parse + AArch64 disasm heuristic + strings + sliding entropy (256/1024/4096) + 512blk non-zero segmentation + zero-run detection",
     "block_sizes_used": [256,512,1024,4096],

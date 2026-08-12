@@ -1,4 +1,4 @@
-# /workspaces/a266b-re-lab/corpus/L002_region_map/dtp.bin 0x40-0x1600 vma 0xC2800040
+# /workspaces/a266b-re-lab/corpus/BL_Tar_Region_Map/dtp.bin 0x40-0x1600 vma 0xC2800040
 # 1392 insns, coverage 100.0%
 
 c2800040: 059b0110   adr        x5, #0xc28033a0

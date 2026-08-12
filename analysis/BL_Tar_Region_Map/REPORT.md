@@ -1,6 +1,6 @@
 # L002 – Region Map Report
 
-**Corpus:** `/workspaces/a266b-re-lab/corpus/L002_region_map`  
+**Corpus:** `/workspaces/a266b-re-lab/corpus/BL_Tar_Region_Map`  
 **Generated:** 2026-08-12 (UTC) via `generate_region_map.py` + manual hexdump/binwalk/strings  
 **Method:** Header magic scan, binwalk signature scan, `strings`, `xxd`/`hexdump`, POSIX `tar` parse, 512-block non-zero segmentation, sliding entropy (256 / 1024 / 4096 B blocks), zero-run detection, AArch64 disasm heuristic.  
 **Outputs:** `region_map.json` (expanded, 60+ regions) and `region_map_compact.json` (aggregated) in `output/`  
@@ -336,10 +336,10 @@ dtp.bin   (2.0 MB, avg 0.024 due to 99% zeros):
 
 ```bash
 # Inventory
-ls -lhR /workspaces/a266b-re-lab/corpus/L002_region_map
-sha256sum /workspaces/a266b-re-lab/corpus/L002_region_map/*.bin
-file /workspaces/a266b-re-lab/corpus/L002_region_map/*
-wc -c /workspaces/a266b-re-lab/corpus/L002_region_map/*
+ls -lhR /workspaces/a266b-re-lab/corpus/BL_Tar_Region_Map
+sha256sum /workspaces/a266b-re-lab/corpus/BL_Tar_Region_Map/*.bin
+file /workspaces/a266b-re-lab/corpus/BL_Tar_Region_Map/*
+wc -c /workspaces/a266b-re-lab/corpus/BL_Tar_Region_Map/*
 
 # Headers
 hexdump -C -n 256 dtp.bin; hexdump -C -n 256 fld.bin; hexdump -C -n 512 up_param.bin
@@ -397,7 +397,7 @@ dd if=up_param.bin bs=1 skip=512 count=8612 of=output/SUD_2.jpg
 
 ## 10. A64 Disassembly (Enhanced)
 
-**Tools:** `capstone 5.0.7`, `aarch64-linux-gnu-objdump 2.38` (`-b binary -m aarch64 -D --adjust-vma`). Repro scripts: `/workspaces/a266b-re-lab/corpus/L002_region_map/output/capstone_*.txt`, `disasm_*.txt`.
+**Tools:** `capstone 5.0.7`, `aarch64-linux-gnu-objdump 2.38` (`-b binary -m aarch64 -D --adjust-vma`). Repro scripts: `/workspaces/a266b-re-lab/corpus/BL_Tar_Region_Map/output/capstone_*.txt`, `disasm_*.txt`.
 
 ### 10.1 `dtp.bin` 0x40–0x1600 (5568 B, vma 0xC2800040) – 1392 insns, 100% coverage
 
@@ -465,7 +465,7 @@ Descriptor: partition bootloader, salt a78b862a762741bffff828fbcf13bba43bfd1171f
 Verify: footer+vbmeta verified; manual sha256(salt||sboot[0:6099760]) matches digest
 ```
 
-- **Implication:** `sboot` and `fld` share same RSA4096 signing key (pubkey sha1 identical), indicating unified Samsung bootloader chain (sboot → fld → ldfw …). Supports region loading order `BL2 -> LDFW -> TZSW -> TZAR -> Keystorage -> VBMeta -> UH` from `region_map_summary.txt`. — **Source sboot unique:** `corpus/L001_header_entry_stub/sboot.bin` (8M, `cef4c0d065d4911385127f6b530619c62106ce2e2a1d82beb5c9574ad7cbed6c`) — **seule source sboot** (corpus/L002_region_map n'en contient pas) — lien relatif `../../L001_header_entry_stub/sboot.bin` depuis `corpus/L002_region_map/output/` / `../../corpus/L001_header_entry_stub/sboot.bin` depuis `analysis/L002_region_map/` — alias `corpus/shared/sboot.bin → ../L001_header_entry_stub/sboot.bin` (voir `corpus/shared/README.md`).
+- **Implication:** `sboot` and `fld` share same RSA4096 signing key (pubkey sha1 identical), indicating unified Samsung bootloader chain (sboot → fld → ldfw …). Supports region loading order `BL2 -> LDFW -> TZSW -> TZAR -> Keystorage -> VBMeta -> UH` from `region_map_summary.txt`. — **Source sboot unique:** `corpus/L001_header_entry_stub/sboot.bin` (8M, `cef4c0d065d4911385127f6b530619c62106ce2e2a1d82beb5c9574ad7cbed6c`) — **seule source sboot** (corpus/BL_Tar_Region_Map n'en contient pas) — lien relatif `../../L001_header_entry_stub/sboot.bin` depuis `corpus/BL_Tar_Region_Map/output/` / `../../corpus/L001_header_entry_stub/sboot.bin` depuis `analysis/BL_Tar_Region_Map/` — alias `corpus/shared/sboot.bin → ../L001_header_entry_stub/sboot.bin` (voir `corpus/shared/README.md`).
 
 ### 11.3 `dtp.bin` & `up_param.bin` – NO AVB
 
